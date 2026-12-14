@@ -212,3 +212,43 @@ def test_register_deploy_monitor_dry_run_and_canary_math() -> None:
     )
     assert mon["monitor_status"] == "DRY_RUN_CONFIGURED"
     assert mon["spec"]["training_dataset"]["bigquery_uri"].endswith("housing_baseline")
+
+
+def test_auto_discovered_feature_engineering_components(repo_root: Path) -> None:
+    """Validate any custom KFP v2 feature engineering components in components/features/."""
+    import importlib.util
+
+    features_dir = repo_root / "components" / "features"
+    assert features_dir.is_dir()
+
+    sample_df = pd.DataFrame(
+        [
+            {
+                "LotFrontage": 70.0,
+                "LotArea": 8450,
+                "OverallQual": 7,
+                "YearBuilt": 2003,
+                "GrLivArea": 1710,
+                "GarageCars": 2,
+                "SaleType": "WD",
+                "Neighborhood": "CollgCr",
+                "SalePrice": 208500.0,
+            }
+        ]
+    )
+
+    for mod_path in sorted(features_dir.glob("feature_eng_*.py")):
+        spec = importlib.util.spec_from_file_location(mod_path.stem, mod_path)
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        orig_cols = list(sample_df.columns)
+        out_df = mod.run_dummy_feature_engineering(sample_df)
+        assert list(sample_df.columns) == orig_cols
+        assert "liv_area_to_lot_ratio" in out_df.columns
+        assert "structure_age_years" in out_df.columns
+        assert "quality_area_index" in out_df.columns
+        assert hasattr(mod, "dummy_feature_engineering_op")
+        op = mod.dummy_feature_engineering_op
+        assert hasattr(op, "pipeline_spec") or hasattr(op, "component_spec")

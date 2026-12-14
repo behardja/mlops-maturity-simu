@@ -62,7 +62,7 @@ vertex-mlops-maturity/
 ├── terraform/ & cicd/                  # Modular IaC + keyless GitHub Actions WIF
 ├── .github/workflows/                  # ci.yml, cd.yml, pipeline.yml (stage -> prod PRs)
 ├── notebooks/01..07                    # Hands-on MLOps maturity walkthrough notebooks
-├── skills/add-model.md                 # Repeatable model onboarding playbook
+├── docs/ONBOARDING_NEW_MODEL.md        # Repeatable model onboarding playbook
 └── tests/                              # Offline CI suite (models, components, serving, KFP, IAM)
 ```
 
@@ -72,26 +72,25 @@ vertex-mlops-maturity/
 
 Open the self-contained presenter walkthrough guide: [`docs/demo_walkthrough_v2.html`](docs/demo_walkthrough_v2.html).
 
-### Step 1 — Tune Model or Add Feature Skill on `stage`
+### Step 1 — Add Dummy Feature Engineering Component on `stage`
 
 **1A · Switch to `stage` branch:**
 ```bash
 cd ~/@ME/mlops-sim/vertex-mlops-maturity && git checkout stage && git pull --ff-only origin stage
 ```
 
-**1B · Launch AGY CLI and run `/model-tuner` (or `/skill-builder`):**
+**1B · Launch AGY CLI and run `/add-component`:**
 ```bash
 agy --model gemini-4-hydrogen-low
 ```
 Paste inside AGY CLI:
 ```text
-/model-tuner create a new model tuning profile under models/housing-price-predictor/tuning/ that tunes HistGradientBoostingRegressor learning_rate and max_depth while preserving the max_rmse=45000 quality gate and 10% canary split.
+/add-component create a new KFP v2 dummy feature engineering component under components/features/ that computes housing interaction ratios for the Vertex AI pipeline.
 ```
-*(Or: `/skill-builder create a new retail promo demand feature engineering skill under skills/ that preserves leak-free train/test split and Pandera schema validation.`)*
 
 **1C · Commit and push to `stage`:**
 ```bash
-git add . && git commit -m "Add housing GBM tuning profile and feature engineering skill" && git push origin stage
+git add . && git commit -m "Add KFP v2 dummy feature engineering component" && git push origin stage
 ```
 
 ### Step 2 — Open `stage -> prod` Pull Request (No Merge Needed)

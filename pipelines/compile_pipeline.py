@@ -30,6 +30,11 @@ def compile_pipeline(
 
     from pipelines.training_pipeline import training_pipeline
 
+    features_dir = REPO_ROOT / "components" / "features"
+    discovered = sorted(p.name for p in features_dir.glob("feature_eng_*.py")) if features_dir.is_dir() else []
+    if discovered:
+        print(f"Discovered custom KFP v2 feature components: {', '.join(discovered)}")
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
     compiler.Compiler().compile(
         pipeline_func=training_pipeline,
