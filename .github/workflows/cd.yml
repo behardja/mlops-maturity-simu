@@ -1,0 +1,97 @@
+# Reusable CD workflow — Keyless WIF auth, AR KFP template publish, and Vertex AI PipelineJob.
+name: CD
+
+on:
+  workflow_call:
+    inputs:
+      project_id:                 { required: true, type: string }
+      region:                     { required: true, type: string }
+      model_dir:                  { required: true, type: string }
+      workload_identity_provider: { required: true, type: string }
+      service_account:            { required: true, type: string }
+      max_rmse:                   { required: false, type: string, default: "" }
+      fast_deploy:                { required: false, type: boolean, default: true }
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  compile-and-train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ inputs.project_id }}
+          workload_identity_provider: ${{ inputs.workload_identity_provider }}
+          service_account: ${{ inputs.service_account }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install pipeline dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Compile & upload KFP v2 template to Artifact Registry
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          python pipelines/compile_pipeline.py \
+            --output build/training_pipeline.yaml \
+            --upload \
+            --tags latest "sha-${SHORT_SHA}"
+
+      - name: Submit Vertex AI PipelineJob
+        id: submit
+        env:
+          MODEL_DIR: ${{ inputs.model_dir }}
+          MAX_RMSE: ${{ inputs.max_rmse }}
+          FAST_DEPLOY: ${{ inputs.fast_deploy }}
+        run: |
+          EXTRA_ARGS=""
+          if [ -n "$MAX_RMSE" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --max-rmse $MAX_RMSE"
+          fi
+          if [ "$FAST_DEPLOY" = "true" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --fast-deploy"
+          fi
+          python deployment/run_pipeline.py \
+            --model-dir "$MODEL_DIR" \
+            --template-path build/training_pipeline.yaml \
+            --git-sha "$GITHUB_SHA" \
+            $EXTRA_ARGS | tee /tmp/pipeline_output.txt
+
+      - name: Publish clickable Console links to Job Summary
+        if: always()
+        run: |
+          PROJECT="${{ inputs.project_id }}"
+          REGION="${{ inputs.region }}"
+          MODEL_NAME="$(basename '${{ inputs.model_dir }}')"
+          DASHBOARD_URL="$(grep -E '^Pipeline Console:' /tmp/pipeline_output.txt | awk '{print $3}' || true)"
+          cat <<EOF >> "$GITHUB_STEP_SUMMARY"
+          ## Vertex AI MLOps CD Summary — \`${MODEL_NAME}\`
+
+          - **Commit:** \`${GITHUB_SHA}\`
+          - **Auth:** Keyless Workload Identity Federation (\`${{ inputs.service_account }}\`)
+          - **Pipeline Run Console:** ${DASHBOARD_URL:-"https://console.cloud.google.com/vertex-ai/pipelines/runs?project=${PROJECT}"}
+          - **Vertex AI Experiments:** https://console.cloud.google.com/vertex-ai/experiments/locations/${REGION}/experiments/${MODEL_NAME}-exp/runs?project=${PROJECT}
+          - **Vertex AI Model Registry:** https://console.cloud.google.com/vertex-ai/models?project=${PROJECT}
+          - **Vertex AI Endpoints:** https://console.cloud.google.com/vertex-ai/online-prediction/endpoints?project=${PROJECT}
+          - **Artifact Registry (KFP):** https://console.cloud.google.com/artifacts/kfp/${PROJECT}/${REGION}/mlops-pipelines?project=${PROJECT}
+          - **BigQuery Logs & Baseline:** https://console.cloud.google.com/bigquery?project=${PROJECT}&ws=!1m4!1m3!3m2!1s${PROJECT}!2smlops_demo
+          EOF
+
+  promote-production:
+    needs: compile-and-train
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Production sign-off gate
+        run: |
+          echo "Manual production approval recorded."
+          echo "Run 'python deployment/promote_champion.py --model-dir ${{ inputs.model_dir }}' to shift @challenger from 10% canary to 100% @champion."

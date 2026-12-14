@@ -1,0 +1,28 @@
+# Project-wide defaults for Vertex AI MLOps Maturity Reference.
+# Read by Terraform (terraform/main.tf, cicd/wif.tf) and operational CLIs.
+# Keep secrets OUT of this file; per-model settings live in models/<name>/model.yaml.
+
+project_id: sandbox-401718
+region: us-central1
+staging_bucket: gs://sandbox-401718-mlops-demo
+pipeline_root: gs://sandbox-401718-mlops-demo/pipeline_root
+ar_docker_repo: mlops-containers
+ar_kfp_repo: mlops-pipelines
+bq_dataset: mlops_demo
+service_account: mlops-cd-deployer@sandbox-401718.iam.gserviceaccount.com
+
+defaults:
+  training:
+    test_size: 0.2
+    random_state: 42
+  deploy:
+    canary_traffic_pct: 10
+    machine_type: n1-standard-2
+    min_replica_count: 1
+    max_replica_count: 2
+  monitoring:
+    drift_threshold: 0.1
+    skew_threshold: 0.1
+
+cicd:
+  github_repo: behardja/vertex-mlops-maturity

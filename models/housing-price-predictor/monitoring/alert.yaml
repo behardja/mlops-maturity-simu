@@ -1,0 +1,33 @@
+displayName: "housing-price-predictor — Feature Drift & Skew Alert"
+combiner: OR
+conditions:
+  - displayName: "Model Monitoring v2 Feature Skew > 0.10"
+    conditionThreshold:
+      filter: >
+        metric.type="aiplatform.googleapis.com/model/feature_skew_distance"
+        AND resource.labels.model_display_name="housing-price-predictor"
+      comparison: COMPARISON_GT
+      thresholdValue: 0.10
+      duration: "300s"
+      aggregations:
+        - alignmentPeriod: "300s"
+          perSeriesAligner: ALIGN_MAX
+  - displayName: "Model Monitoring v2 Feature Drift > 0.10"
+    conditionThreshold:
+      filter: >
+        metric.type="aiplatform.googleapis.com/model/feature_drift_distance"
+        AND resource.labels.model_display_name="housing-price-predictor"
+      comparison: COMPARISON_GT
+      thresholdValue: 0.10
+      duration: "300s"
+      aggregations:
+        - alignmentPeriod: "300s"
+          perSeriesAligner: ALIGN_MAX
+ct_trigger:
+  pubsub_topic: projects/sandbox-401718/topics/housing-price-predictor-retrain
+  action: trigger_retraining_pipeline
+documentation:
+  content: |
+    Feature skew or drift exceeded threshold (0.10) on housing-price-predictor.
+    Pub/Sub topic housing-price-predictor-retrain triggers automated KFP v2 retraining.
+  mimeType: text/markdown

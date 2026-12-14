@@ -1,0 +1,21 @@
+# Dev / CI dependencies — installs the MLOps pipeline, serving, and test stack.
+# CI unit tests run fully offline without GCP credentials.
+fastapi>=0.115.0
+google-cloud-aiplatform>=1.70.0
+google-cloud-bigquery>=3.25.0
+google-cloud-pubsub>=2.23.0
+google-cloud-storage>=2.18.0
+httpx>=0.27.0
+joblib>=1.4.0
+kfp>=2.7.0
+numpy>=1.26.0
+pandas>=2.2.0
+pandera>=0.20.0
+pyarrow>=17.0.0
+pydantic>=2.7.0
+pyyaml>=6.0.1
+pytest>=8.0.0
+requests>=2.32.0
+ruff>=0.6.0
+scikit-learn>=1.5.0
+uvicorn[standard]>=0.30.0

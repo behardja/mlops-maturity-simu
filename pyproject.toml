@@ -1,0 +1,52 @@
+[project]
+name = "vertex-mlops-maturity"
+version = "1.0.0"
+description = "Enterprise Vertex AI MLOps Maturity Reference: KFP v2 Pipelines, Experiments, Model Registry, Canary Serving & Model Monitoring v2"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "google-cloud-aiplatform>=1.70.0",
+    "google-cloud-bigquery>=3.25.0",
+    "google-cloud-pubsub>=2.23.0",
+    "google-cloud-storage>=2.18.0",
+    "httpx>=0.27.0",
+    "joblib>=1.4.0",
+    "kfp>=2.7.0",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "pandera>=0.20.0",
+    "pyarrow>=17.0.0",
+    "pydantic>=2.7.0",
+    "pyyaml>=6.0.1",
+    "requests>=2.32.0",
+    "scikit-learn>=1.5.0",
+    "uvicorn[standard]>=0.30.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [
+    ".git",
+    ".venv",
+    ".ipynb_checkpoints",
+    "build",
+    "dist",
+    "notebooks",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"

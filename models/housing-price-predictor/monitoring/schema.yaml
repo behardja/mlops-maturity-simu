@@ -1,0 +1,49 @@
+model_name: housing-price-predictor
+schema_version: "2.0"
+target_field:
+  name: SalePrice
+  data_type: float
+feature_fields:
+  - name: LotFrontage
+    data_type: float
+    nullable: true
+    skew_threshold: 0.1
+    drift_threshold: 0.1
+  - name: LotArea
+    data_type: float
+    nullable: false
+    skew_threshold: 0.1
+    drift_threshold: 0.1
+  - name: OverallQual
+    data_type: integer
+    nullable: false
+    skew_threshold: 0.1
+    drift_threshold: 0.1
+  - name: YearBuilt
+    data_type: integer
+    nullable: false
+    skew_threshold: 0.1
+    drift_threshold: 0.1
+  - name: GrLivArea
+    data_type: float
+    nullable: false
+    skew_threshold: 0.1
+    drift_threshold: 0.1
+  - name: GarageCars
+    data_type: integer
+    nullable: false
+    skew_threshold: 0.1
+    drift_threshold: 0.1
+  - name: SaleType
+    data_type: categorical
+    nullable: false
+    skew_threshold: 0.15
+    drift_threshold: 0.15
+  - name: Neighborhood
+    data_type: categorical
+    nullable: false
+    skew_threshold: 0.15
+    drift_threshold: 0.15
+prediction_fields:
+  - name: prediction
+    data_type: float

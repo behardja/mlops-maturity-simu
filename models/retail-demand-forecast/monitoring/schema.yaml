@@ -1,0 +1,49 @@
+model_name: retail-demand-forecast
+schema_version: "2.0"
+target_field:
+  name: weekly_units_sold
+  data_type: float
+feature_fields:
+  - name: store_id
+    data_type: categorical
+    nullable: false
+    skew_threshold: 0.15
+    drift_threshold: 0.15
+  - name: sku_id
+    data_type: categorical
+    nullable: false
+    skew_threshold: 0.15
+    drift_threshold: 0.15
+  - name: part_category
+    data_type: categorical
+    nullable: false
+    skew_threshold: 0.15
+    drift_threshold: 0.15
+  - name: unit_price
+    data_type: float
+    nullable: false
+    skew_threshold: 0.1
+    drift_threshold: 0.1
+  - name: promo_flag
+    data_type: integer
+    nullable: false
+    skew_threshold: 0.1
+    drift_threshold: 0.1
+  - name: lead_time_days
+    data_type: integer
+    nullable: false
+    skew_threshold: 0.1
+    drift_threshold: 0.1
+  - name: inventory_on_hand
+    data_type: integer
+    nullable: false
+    skew_threshold: 0.1
+    drift_threshold: 0.1
+  - name: weather_index
+    data_type: float
+    nullable: true
+    skew_threshold: 0.1
+    drift_threshold: 0.1
+prediction_fields:
+  - name: prediction
+    data_type: float

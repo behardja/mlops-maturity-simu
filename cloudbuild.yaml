@@ -1,0 +1,30 @@
+# Builds and pushes both the KFP v2 components base image and the decoupled FastAPI serving image.
+substitutions:
+  _REGION: us-central1
+  _AR_DOCKER_REPO: mlops-containers
+  _IMAGE_TAG: latest
+
+steps:
+  - id: build-components
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - components/Dockerfile
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_DOCKER_REPO}/mlops-components:${_IMAGE_TAG}
+      - .
+
+  - id: build-serving
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - serving/Dockerfile
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_DOCKER_REPO}/mlops-serving:${_IMAGE_TAG}
+      - serving
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_DOCKER_REPO}/mlops-components:${_IMAGE_TAG}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_DOCKER_REPO}/mlops-serving:${_IMAGE_TAG}

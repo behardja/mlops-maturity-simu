@@ -1,0 +1,40 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Test & linter caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+*.json.key
+*-sa-key.json
+
+# Terraform state & providers
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+terraform.tfvars
+
+# Compiled pipeline specs & local artifacts
+compiled_pipelines/
+*.joblib
+*.parquet
+artifacts/
+.DS_Store

@@ -1,0 +1,30 @@
+# Reusable CI workflow — credential-free lint, unit tests, and KFP v2 compile check.
+name: CI
+
+on:
+  workflow_call:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Run unit, serving, compile & identity tests
+        run: pytest tests/ -v
+
+      - name: Verify KFP v2 pipeline compilation
+        run: python pipelines/compile_pipeline.py --output build/training_pipeline.yaml

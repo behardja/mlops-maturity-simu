@@ -1,0 +1,47 @@
+# CI/CD Orchestrator — runs CI -> CD on every PR targeting prod/main (including stage -> prod)
+# and via manual workflow_dispatch. Intentionally omits restrictive paths: filters so every
+# model, config, pipeline, or infra change triggers full verification.
+name: MLOps CI/CD Pipeline
+
+on:
+  pull_request:
+    branches: [prod, main]
+  workflow_dispatch:
+    inputs:
+      model_name:
+        description: "Model directory under models/"
+        required: true
+        default: "housing-price-predictor"
+      max_rmse:
+        description: "Optional max_rmse override (leave blank to use model.yaml)"
+        required: false
+        default: ""
+      fast_deploy:
+        description: "Submit endpoint deployment asynchronously"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  cd:
+    needs: ci
+    if: ${{ vars.GCP_PROJECT_ID != '' && vars.WIF_PROVIDER != '' && vars.DEPLOYER_SA != '' }}
+    uses: ./.github/workflows/cd.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      project_id: ${{ vars.GCP_PROJECT_ID }}
+      region: ${{ vars.GCP_REGION || 'us-central1' }}
+      model_dir: models/${{ github.event.inputs.model_name || 'housing-price-predictor' }}
+      workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+      service_account: ${{ vars.DEPLOYER_SA }}
+      max_rmse: ${{ github.event.inputs.max_rmse || '' }}
+      fast_deploy: ${{ github.event.inputs.fast_deploy != false }}

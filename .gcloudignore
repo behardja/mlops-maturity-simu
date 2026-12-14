@@ -1,0 +1,12 @@
+.git/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.terraform/
+__pycache__/
+*.pyc
+build/
+notebooks/
+terraform/
+cicd/
+tests/

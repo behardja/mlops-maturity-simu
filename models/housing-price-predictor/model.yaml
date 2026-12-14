@@ -1,0 +1,61 @@
+name: housing-price-predictor
+display_name: Housing Price Predictor
+description: Ames residential housing price regression model using leak-free preprocessing and HistGradientBoostingRegressor.
+experiment_name: housing-price-predictor-exp
+
+data:
+  local_path: models/housing-price-predictor/data/sample_housing.csv
+  gcs_uri: gs://sandbox-401718-mlops-demo/data/housing-price-predictor/sample_housing.csv
+  target_column: SalePrice
+  numeric_features:
+    - LotFrontage
+    - LotArea
+    - OverallQual
+    - YearBuilt
+    - GrLivArea
+    - GarageCars
+  categorical_features:
+    - SaleType
+    - Neighborhood
+
+training:
+  algorithm: HistGradientBoostingRegressor
+  test_size: 0.2
+  random_state: 42
+  hyperparameters:
+    max_iter: 200
+    learning_rate: 0.05
+    max_depth: 6
+    l2_regularization: 1.0
+
+evaluation:
+  max_rmse: 45000.0
+  min_r2: 0.80
+  compare_with_champion: true
+
+serving:
+  endpoint_display_name: housing-price-predictor-endpoint
+  machine_type: n1-standard-2
+  min_replica_count: 1
+  max_replica_count: 2
+  canary_traffic_pct: 10
+  sample_instance:
+    LotFrontage: 70.0
+    LotArea: 8450
+    OverallQual: 7
+    YearBuilt: 2003
+    GrLivArea: 1710
+    GarageCars: 2
+    SaleType: WD
+    Neighborhood: CollgCr
+
+bigquery:
+  baseline_table: housing_baseline
+  prediction_logs_table: housing_prediction_logs
+  batch_predictions_table: housing_batch_predictions
+
+monitoring:
+  drift_threshold: 0.1
+  skew_threshold: 0.1
+  retrain_topic: housing-price-predictor-retrain
+  schedule_cron: "0 3 * * 1"

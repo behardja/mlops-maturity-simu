@@ -1,0 +1,61 @@
+name: retail-demand-forecast
+display_name: Retail Demand Forecast
+description: Weekly SKU demand forecasting model across retail stores, promotions, lead times, and weather indices.
+experiment_name: retail-demand-forecast-exp
+
+data:
+  local_path: models/retail-demand-forecast/data/sample_retail_demand.csv
+  gcs_uri: gs://sandbox-401718-mlops-demo/data/retail-demand-forecast/sample_retail_demand.csv
+  target_column: weekly_units_sold
+  numeric_features:
+    - unit_price
+    - promo_flag
+    - lead_time_days
+    - inventory_on_hand
+    - weather_index
+  categorical_features:
+    - store_id
+    - sku_id
+    - part_category
+
+training:
+  algorithm: HistGradientBoostingRegressor
+  test_size: 0.2
+  random_state: 42
+  hyperparameters:
+    max_iter: 200
+    learning_rate: 0.05
+    max_depth: 6
+    l2_regularization: 1.0
+
+evaluation:
+  max_rmse: 15.0
+  min_r2: 0.80
+  compare_with_champion: true
+
+serving:
+  endpoint_display_name: retail-demand-forecast-endpoint
+  machine_type: n1-standard-2
+  min_replica_count: 1
+  max_replica_count: 2
+  canary_traffic_pct: 10
+  sample_instance:
+    store_id: STR-101
+    sku_id: SKU-BRK-01
+    part_category: brakes
+    unit_price: 89.5
+    promo_flag: 1
+    lead_time_days: 4
+    inventory_on_hand: 140
+    weather_index: 0.72
+
+bigquery:
+  baseline_table: retail_baseline
+  prediction_logs_table: retail_prediction_logs
+  batch_predictions_table: retail_batch_predictions
+
+monitoring:
+  drift_threshold: 0.1
+  skew_threshold: 0.1
+  retrain_topic: retail-demand-forecast-retrain
+  schedule_cron: "0 4 * * 1"

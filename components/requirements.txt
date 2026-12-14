@@ -1,0 +1,11 @@
+google-cloud-aiplatform>=1.70.0
+google-cloud-bigquery>=3.25.0
+google-cloud-storage>=2.18.0
+joblib>=1.4.0
+kfp>=2.7.0
+numpy>=1.26.0
+pandas>=2.2.0
+pandera>=0.20.0
+pyarrow>=17.0.0
+pyyaml>=6.0.1
+scikit-learn>=1.5.0
