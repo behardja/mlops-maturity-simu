@@ -1,4 +1,4 @@
 # Defaults come from ../configs/defaults.yaml; override here if deploying to another project.
 project_id  = "sandbox-401718"
 region      = "us-central1"
-github_repo = "behardja/vertex-mlops-maturity"
+github_repo = "behardja/mlops-maturity-simu"

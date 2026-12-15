@@ -25,4 +25,4 @@ defaults:
     skew_threshold: 0.1
 
 cicd:
-  github_repo: behardja/vertex-mlops-maturity
+  github_repo: behardja/mlops-maturity-simu

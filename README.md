@@ -102,8 +102,8 @@ git add . && git commit -m "Add KFP v2 dummy feature engineering component" && g
 ```
 
 Then open the PR in GitHub (**no merge needed** to trigger CI/CD):
-* **Open `stage -> prod` PR:** [https://github.com/behardja/vertex-mlops-maturity/compare/prod...stage?expand=1](https://github.com/behardja/vertex-mlops-maturity/compare/prod...stage?expand=1)
-* **Watch GitHub Actions:** [https://github.com/behardja/vertex-mlops-maturity/actions](https://github.com/behardja/vertex-mlops-maturity/actions)
+* **Open `stage -> prod` PR:** [https://github.com/behardja/mlops-maturity-simu/compare/prod...stage?expand=1](https://github.com/behardja/mlops-maturity-simu/compare/prod...stage?expand=1)
+* **Watch GitHub Actions:** [https://github.com/behardja/mlops-maturity-simu/actions](https://github.com/behardja/mlops-maturity-simu/actions)
 
 ### Verified Live Google Cloud Resources (`sandbox-401718`, `us-central1`)
 

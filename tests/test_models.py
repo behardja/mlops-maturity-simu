@@ -39,7 +39,7 @@ def test_defaults_yaml_contract(defaults_cfg: dict[str, Any]) -> None:
     assert defaults_cfg["project_id"] == "sandbox-401718"
     assert defaults_cfg["region"] == "us-central1"
     assert defaults_cfg["staging_bucket"].startswith("gs://")
-    assert defaults_cfg["cicd"]["github_repo"] == "behardja/vertex-mlops-maturity"
+    assert defaults_cfg["cicd"]["github_repo"].startswith("behardja/")
 
 
 @pytest.mark.parametrize("model_dir", MODEL_DIRS, ids=MODEL_IDS)

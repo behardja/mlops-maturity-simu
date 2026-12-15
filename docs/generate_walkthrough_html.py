@@ -136,7 +136,7 @@ HTML_CONTENT = """<!DOCTYPE html>
 <body>
   <main class="wrap">
     <h1>Vertex AI MLOps — Live Demo Guide</h1>
-    <p class="sub">Project: <code>sandbox-401718</code> (<code>us-central1</code>) &middot; Repo: <code>behardja/vertex-mlops-maturity</code></p>
+    <p class="sub">Project: <code>sandbox-401718</code> (<code>us-central1</code>) &middot; Repo: <code>behardja/mlops-maturity-simu</code></p>
 
     <section class="card">
       <h2>The Flow — Level 1 (Continuous Training) &amp; Level 2 (CI/CD)</h2>
@@ -155,7 +155,7 @@ HTML_CONTENT = """<!DOCTYPE html>
             <div class="arch-arrow-down">&darr; Commit / PR (stage &rarr; prod)</div>
             <div class="arch-node">
               <strong>Source Repo: GitHub</strong>
-              <span><code>behardja/vertex-mlops-maturity</code></span>
+              <span><code>behardja/mlops-maturity-simu</code></span>
             </div>
           </div>
 
@@ -231,8 +231,8 @@ HTML_CONTENT = """<!DOCTYPE html>
       <h2>Step 2: Open <code>stage &rarr; prod</code> PR (Triggers Combined CI/CD)</h2>
       <p style="margin:0 0 8px;font-size:13.5px;color:var(--muted)">Click <strong>Create pull request</strong> (<code>base: prod &larr; compare: stage</code>) &mdash; no need to merge.</p>
       <div class="btn-row">
-        <a class="link-btn" href="https://github.com/behardja/vertex-mlops-maturity/compare/prod...stage?expand=1" target="_blank" rel="noopener">1. Open stage &rarr; prod PR in GitHub &#8599;</a>
-        <a class="link-btn secondary" href="https://github.com/behardja/vertex-mlops-maturity/actions" target="_blank" rel="noopener">2. Watch GitHub Actions CI/CD &#8599;</a>
+        <a class="link-btn" href="https://github.com/behardja/mlops-maturity-simu/compare/prod...stage?expand=1" target="_blank" rel="noopener">1. Open stage &rarr; prod PR in GitHub &#8599;</a>
+        <a class="link-btn secondary" href="https://github.com/behardja/mlops-maturity-simu/actions" target="_blank" rel="noopener">2. Watch GitHub Actions CI/CD &#8599;</a>
       </div>
     </section>
 
