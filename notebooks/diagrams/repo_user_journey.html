@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Step-by-Step Set-up — User Journey</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1400px; background: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #0f172a; padding: 28px 36px 36px;
+  }
+  .header { text-align: center; margin-bottom: 22px; }
+  .header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: #0f172a; }
+  .header p { font-size: 15px; color: #64748b; margin-top: 4px; font-weight: 500; }
+  .canvas {
+    width: 1328px; padding: 34px 28px;
+    background-color: #ffffff;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 18px 18px;
+    border: 1px solid #e2e8f0; border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .step-card {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+    padding: 18px 18px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .head-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .num {
+    width: 30px; height: 30px; border-radius: 8px; color: #fff;
+    font-weight: 800; font-size: 14px; display: inline-flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .n1 { background: #2563eb; }
+  .n2 { background: #7c3aed; }
+  .n3 { background: #d97706; }
+  .n4 { background: #0284c7; }
+  .n5 { background: #16a34a; }
+  .step-card h3 { font-size: 15.5px; font-weight: 700; color: #0f172a; }
+  .sub { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+  .code-pill {
+    display: inline-block; background: #f1f5f9; border: 1px solid #e2e8f0;
+    border-radius: 6px; padding: 3px 8px; font-size: 11.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #334155; margin: 2px 2px 0 0;
+  }
+  .path-box {
+    border: 1px dashed #cbd5e1; border-radius: 12px; padding: 12px;
+    background: #f8fafc; margin-top: 8px;
+  }
+  .path-card {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .path-tag {
+    display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px;
+    border-radius: 5px; color: #fff; margin-right: 6px; text-transform: uppercase;
+  }
+  .pt-a { background: #7c3aed; }
+  .pt-b { background: #d97706; }
+  .or-divider {
+    text-align: center; font-size: 11px; font-weight: 800; color: #64748b; margin: 8px 0;
+  }
+  .arrow { font-size: 20px; color: #94a3b8; font-weight: 700; flex-shrink: 0; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>Step-by-Step Set-up &mdash; User Journey</h1>
+    <p>From your own repo to an automated Vertex AI MLOps CI/CD pipeline.</p>
+  </div>
+
+  <div class="canvas">
+    <div class="step-card" style="width:185px;">
+      <div class="head-row"><span class="num n1">1</span><h3>Clone repo</h3></div>
+      <p class="sub">Clone into Vertex Workbench or local environment.</p>
+    </div>
+
+    <div class="arrow">&rarr;</div>
+
+    <div class="step-card" style="width:235px;">
+      <div class="head-row"><span class="num n2">2</span><h3>Update config</h3></div>
+      <p class="sub"><code>configs/defaults.yaml</code> + <code>models/&lt;name&gt;/model.yaml</code></p>
+      <div>
+        <span class="code-pill">project_id</span>
+        <span class="code-pill">region</span>
+        <span class="code-pill">github_repo</span>
+        <span class="code-pill">max_rmse</span>
+      </div>
+    </div>
+
+    <div class="arrow">&rarr;</div>
+
+    <div class="step-card" style="width:340px;">
+      <div class="head-row"><span class="num n3">3</span><h3>Choose setup path</h3></div>
+      <div class="path-box">
+        <div style="font-size:10.5px;font-weight:800;color:#64748b;margin-bottom:6px">RUN EITHER</div>
+        <div class="path-card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px"><span class="path-tag pt-a">PATH A</span>Terraform</div>
+          <div style="font-family:monospace;font-size:11.5px;color:#334155;line-height:1.5">
+            gh auth login<br/>
+            terraform -chdir=terraform apply<br/>
+            terraform -chdir=cicd apply
+          </div>
+        </div>
+        <div class="or-divider">OR</div>
+        <div class="path-card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:4px"><span class="path-tag pt-b">PATH B</span>Notebooks</div>
+          <p style="font-size:12px;color:#64748b">Run notebooks <code>01</code>&ndash;<code>07</code> in sequence.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow">&rarr;</div>
+
+    <div class="step-card" style="width:215px;">
+      <div class="head-row"><span class="num n4">4</span><h3>Push changes</h3></div>
+      <p class="sub">Add KFP component (<code>/add-component</code>) or tune config &amp; push to <code>stage</code>.</p>
+    </div>
+
+    <div class="arrow">&rarr;</div>
+
+    <div class="step-card" style="width:205px;">
+      <div class="head-row"><span class="num n5">5</span><h3>Open PR</h3></div>
+      <p class="sub">Open <code>stage &rarr; prod</code> PR &amp; trigger keyless WIF CI/CD.</p>
+    </div>
+  </div>
+</body>
+</html>

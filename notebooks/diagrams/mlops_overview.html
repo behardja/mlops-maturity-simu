@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Vertex AI MLOps — Architecture Overview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1480px; background: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #0f172a; padding: 28px 36px 36px;
+  }
+  .header { text-align: center; margin-bottom: 22px; }
+  .header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: #0f172a; }
+  .header p { font-size: 15px; color: #64748b; margin-top: 4px; font-weight: 500; }
+  .canvas {
+    position: relative; width: 1408px; height: 700px;
+    background-color: #ffffff;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 18px 18px;
+    border: 1px solid #e2e8f0; border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  }
+  .zone-l1 {
+    position: absolute; left: 310px; top: 26px; width: 1068px; height: 405px;
+    background: rgba(254, 242, 242, 0.48);
+    border: 2px dashed #f87171; border-radius: 18px;
+  }
+  .zone-l2 {
+    position: absolute; left: 28px; top: 458px; width: 920px; height: 216px;
+    background: rgba(240, 253, 244, 0.52);
+    border: 2px dashed #4ade80; border-radius: 18px;
+  }
+  .zone-pill {
+    position: absolute; top: -14px; left: 24px; background: #ffffff;
+    border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px 14px;
+    font-size: 12.5px; font-weight: 700; color: #1e293b;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.06); display: inline-flex; align-items: center; gap: 6px;
+  }
+  .num-badge {
+    display: inline-flex; width: 22px; height: 22px; border-radius: 50%;
+    background: #dcfce7; border: 1.5px solid #22c55e; color: #15803d;
+    font-weight: 800; font-size: 12px; align-items: center; justify-content: center;
+  }
+  .card {
+    position: absolute; background: #ffffff; border: 1px solid #e2e8f0;
+    border-radius: 14px; padding: 12px 14px; text-align: center;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+  .card h3 { font-size: 13.5px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+  .card p { font-size: 11.5px; color: #64748b; line-height: 1.35; }
+  .tag-cache {
+    display: inline-block; margin-top: 5px; font-size: 10px; font-weight: 700;
+    background: #dcfce7; color: #15803d; padding: 2px 7px; border-radius: 999px;
+  }
+  .tag-gate {
+    display: inline-block; margin-top: 5px; font-size: 10px; font-weight: 700;
+    background: #fef3c7; color: #b45309; padding: 2px 7px; border-radius: 999px;
+  }
+  .cicd-box {
+    position: absolute; left: 268px; top: 476px; width: 656px; height: 182px;
+    background: #eef2ff; border: 1.5px solid #c7d2fe; border-radius: 14px; padding: 12px 16px;
+  }
+  .cicd-title { font-size: 13px; font-weight: 800; color: #1e3a8a; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .cicd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .cicd-step {
+    background: #dbeafe; border: 1px solid #bfdbfe; border-radius: 8px;
+    padding: 7px 10px; font-size: 11.5px; font-weight: 600; color: #1e3a8a; text-align: center;
+  }
+  .cicd-promo { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 11.5px; font-weight: 700; }
+  .pill-stage { background: #dbeafe; color: #1e40af; padding: 4px 12px; border-radius: 999px; border: 1px solid #93c5fd; }
+  .pill-lock { background: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 999px; border: 1px solid #fcd34d; }
+  .pill-prod { background: #dcfce7; color: #166534; padding: 4px 12px; border-radius: 999px; border: 1px solid #86efac; }
+  .lbl {
+    position: absolute; background: #f8fafc; border: 1px solid #cbd5e1;
+    border-radius: 999px; padding: 2px 9px; font-size: 10.5px; font-weight: 600; color: #475569;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>Vertex AI MLOps &mdash; Architecture Overview</h1>
+    <p>Level 1 (Continuous Training &amp; Monitoring) &amp; Level 2 (CI/CD Pipeline Automation)</p>
+  </div>
+
+  <div class="canvas">
+    <div class="zone-l1">
+      <div class="zone-pill"><span class="num-badge">2</span> Continuous-Training Loop &middot; Level 1 &mdash; Vertex AI Pipelines (KFP v2) + Vertex ML Metadata</div>
+    </div>
+    <div class="zone-l2">
+      <div class="zone-pill" style="left:175px"><span class="num-badge">3</span> Level 2 &middot; CI/CD Automation</div>
+    </div>
+
+    <!-- Left Developer Column -->
+    <div class="card" style="left:48px;top:72px;width:190px;">
+      <h3>Developers &amp; Data Scientists</h3>
+      <p>Model config &amp; feature engineering</p>
+    </div>
+
+    <div class="card" style="left:38px;top:198px;width:210px;">
+      <h3>Data Science Environment</h3>
+      <p>Vertex Workbench &middot; Notebooks &middot; AGY CLI (<code>/add-component</code>)</p>
+    </div>
+
+    <!-- Level 1 KFP Pipeline Steps -->
+    <div class="card" style="left:336px;top:82px;width:142px;height:106px;">
+      <h3>1. Ingest Data</h3>
+      <p>GCS CSV / BigQuery / BigLake Iceberg</p>
+      <span class="tag-cache">&#10003; CACHED</span>
+    </div>
+
+    <div class="card" style="left:498px;top:82px;width:152px;height:106px;">
+      <h3>2. Validate &amp; Split</h3>
+      <p>Pandera schema + leak-free split</p>
+      <span class="tag-cache">&#10003; CACHED</span>
+    </div>
+
+    <div class="card" style="left:670px;top:82px;width:156px;height:106px;">
+      <h3>3. Model Training</h3>
+      <p>Bundled <code>sklearn</code> Pipeline &middot; Vertex Experiments</p>
+    </div>
+
+    <div class="card" style="left:846px;top:82px;width:156px;height:106px;">
+      <h3>4. Evaluate &amp; Gate</h3>
+      <p>Holdout RMSE/R&sup2; vs. <code>@champion</code> + HTML</p>
+      <span class="tag-gate">dsl.If / dsl.Else</span>
+    </div>
+
+    <div class="card" style="left:1022px;top:82px;width:158px;height:106px;">
+      <h3>5. Model Registry</h3>
+      <p>Single parent model &middot; <code>@champion</code> / <code>@challenger</code></p>
+    </div>
+
+    <div class="card" style="left:1200px;top:82px;width:156px;height:106px;">
+      <h3>6. Model Serving</h3>
+      <p>90/10 Canary Endpoint + Batch Prediction</p>
+    </div>
+
+    <!-- Second Row inside Level 1 -->
+    <div class="card" style="left:498px;top:276px;width:328px;height:112px;">
+      <h3>Cloud Storage &amp; BigQuery</h3>
+      <p>Bundled <code>model.joblib</code> artifact &middot; <code>housing_baseline</code> &amp; live <code>housing_prediction_logs</code> tables</p>
+    </div>
+
+    <div class="card" style="left:856px;top:276px;width:392px;height:112px;border-color:#fca5a5;">
+      <h3>7. Vertex AI Model Monitoring v2 &amp; CT Trigger</h3>
+      <p>12h skew/drift audit (Jensen-Shannon / PSI) &rarr; Cloud Monitoring Alert &rarr; Pub/Sub <code>retrain</code> topic &rarr; Cloud Run <code>housing-ct-trigger</code></p>
+    </div>
+
+    <!-- Level 2 CI/CD Row -->
+    <div class="card" style="left:48px;top:514px;width:184px;height:108px;">
+      <h3>Source Repo: GitHub</h3>
+      <p><code>stage</code> &rarr; <code>prod</code> Pull Request</p>
+    </div>
+
+    <div class="cicd-box">
+      <div class="cicd-title">GitHub Actions CI / CD (<code>pipeline.yml</code>)</div>
+      <div class="cicd-grid">
+        <div class="cicd-step">1. Run Tests &amp; Ruff (CI)</div>
+        <div class="cicd-step">2. Keyless Auth (WIF)</div>
+        <div class="cicd-step">3. Compile KFP v2 YAML</div>
+        <div class="cicd-step">4. Push AR KFP Template</div>
+        <div class="cicd-step">5. Submit PipelineJob</div>
+        <div class="cicd-step">6. Verify Gate &amp; Canary</div>
+      </div>
+      <div class="cicd-promo">
+        <span class="pill-stage">staging (eval gate)</span> &rarr;
+        <span class="pill-lock">[Approval] manual sign-off</span> &rarr;
+        <span class="pill-prod">production (@champion)</span>
+      </div>
+    </div>
+
+    <!-- Bottom Right Artifact Registry -->
+    <div class="card" style="left:1010px;top:492px;width:368px;height:150px;">
+      <div style="margin-bottom:6px"><span class="num-badge">1</span></div>
+      <h3>Artifact Registry (Docker &amp; KFP)</h3>
+      <p>Decoupled FastAPI serving container (<code>mlops-serving</code>), KFP component base image (<code>mlops-components</code>), &amp; SHA-versioned KFP v2 templates</p>
+    </div>
+
+    <!-- SVG Connectors -->
+    <svg width="1408" height="700" style="position:absolute;inset:0;pointer-events:none">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+        </marker>
+        <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+        </marker>
+      </defs>
+      <!-- Dev -> DS Env -> GitHub -> CI/CD -->
+      <line x1="143" y1="158" x2="143" y2="194" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <line x1="248" y1="236" x2="332" y2="135" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <line x1="143" y1="292" x2="143" y2="510" stroke="#334155" stroke-width="2.2" marker-end="url(#arr)"/>
+      <line x1="232" y1="568" x2="264" y2="568" stroke="#334155" stroke-width="2.2" marker-end="url(#arr)"/>
+      <!-- CI/CD -> Pipelines & AR -->
+      <line x1="407" y1="476" x2="407" y2="192" stroke="#334155" stroke-width="2.2" marker-end="url(#arr)"/>
+      <line x1="924" y1="568" x2="1006" y2="568" stroke="#334155" stroke-width="2.2" marker-end="url(#arr)"/>
+      <!-- KFP horizontal steps 1->2->3->4->5->6 -->
+      <line x1="478" y1="135" x2="494" y2="135" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="650" y1="135" x2="666" y2="135" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="826" y1="135" x2="842" y2="135" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="1002" y1="135" x2="1018" y2="135" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="1180" y1="135" x2="1196" y2="135" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+      <!-- Storage/BQ & Monitoring links -->
+      <line x1="748" y1="188" x2="680" y2="272" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-blue)"/>
+      <line x1="1250" y1="188" x2="1120" y2="272" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="826" y1="332" x2="852" y2="332" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-blue)"/>
+      <!-- AR -> Serving (runs cleanly in open channel at x=1312) -->
+      <line x1="1312" y1="492" x2="1312" y2="192" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-blue)"/>
+    </svg>
+
+    <div class="lbl" style="left:235px;top:172px">Experimentation</div>
+    <div class="lbl" style="left:68px;top:384px">Commit / PR (stage &rarr; prod)</div>
+    <div class="lbl" style="left:350px;top:436px">Run pipeline / deploy</div>
+    <div class="lbl" style="left:1248px;top:444px">Decoupled container</div>
+  </div>
+</body>
+</html>

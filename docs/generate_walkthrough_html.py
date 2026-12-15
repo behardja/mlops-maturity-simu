@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Generate a clean, minimal 1-page MLOps demo walkthrough HTML."""
+"""Generate clean 1-page MLOps demo walkthrough HTML with embedded visual architecture diagram."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 DOCS_DIR = Path(__file__).resolve().parent
-WORKSPACE_ROOT = DOCS_DIR.parents[1]
+PROJECT_ROOT = DOCS_DIR.parent
+WORKSPACE_ROOT = PROJECT_ROOT.parent
 HTML_OUT = DOCS_DIR / "demo_walkthrough_v2.html"
 SYMLINK_OUT = WORKSPACE_ROOT / "demo_walkthrough_v2.html"
 
@@ -26,16 +27,75 @@ HTML_CONTENT = """<!DOCTYPE html>
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg); color: var(--ink); line-height: 1.55;
     }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 60px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
     h1 { margin: 0 0 6px; font-size: 24px; }
     .sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
     .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-      padding: 18px 20px; margin-bottom: 16px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);
     }
-    .card h2 { margin: 0 0 10px; font-size: 17px; color: var(--brand); }
-    .pitch-list { margin: 0; padding-left: 20px; font-size: 14.5px; }
-    .pitch-list li { margin-bottom: 6px; }
+    .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--brand); }
+    .arch-canvas {
+      background-color: #ffffff;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px;
+    }
+    .arch-grid {
+      display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: stretch;
+    }
+    .arch-col-left { display: flex; flex-direction: column; gap: 10px; justify-content: space-between; }
+    .arch-node {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.05); font-size: 12.5px;
+    }
+    .arch-node strong { display: block; font-size: 13px; color: #0f172a; margin-bottom: 2px; }
+    .arch-node span { color: #64748b; font-size: 11.5px; }
+    .arch-arrow-down { text-align: center; font-size: 12px; font-weight: 700; color: #475569; }
+    .zone-l1 {
+      background: rgba(254, 242, 242, 0.5); border: 2px dashed #f87171;
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+    }
+    .zone-l2 {
+      background: rgba(240, 253, 244, 0.55); border: 2px dashed #4ade80;
+      border-radius: 14px; padding: 14px;
+    }
+    .zone-head {
+      display: inline-flex; align-items: center; gap: 6px; background: #fff;
+      border: 1px solid #e2e8f0; border-radius: 999px; padding: 3px 12px;
+      font-size: 12px; font-weight: 700; margin-bottom: 10px;
+    }
+    .nbadge {
+      display: inline-flex; width: 20px; height: 20px; border-radius: 50%;
+      background: #dcfce7; border: 1.5px solid #22c55e; color: #15803d;
+      font-size: 11px; font-weight: 800; align-items: center; justify-content: center;
+    }
+    .kfp-row {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px;
+    }
+    .kfp-step {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 8px;
+      font-size: 11.5px; text-align: center; box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }
+    .kfp-step strong { display: block; font-size: 12px; margin-bottom: 3px; }
+    .pill-cache {
+      display: inline-block; margin-top: 4px; background: #dcfce7; color: #15803d;
+      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    }
+    .pill-gate {
+      display: inline-block; margin-top: 4px; background: #fef3c7; color: #b45309;
+      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    }
+    .l1-bottom { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
+    .l2-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; align-items: center; }
+    .cicd-box {
+      background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 10px 12px;
+    }
+    .cicd-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+    .cicd-pill {
+      background: #dbeafe; color: #1e3a8a; border-radius: 6px; padding: 5px 6px;
+      font-size: 11px; font-weight: 600; text-align: center;
+    }
     .cmd-block { margin-bottom: 12px; }
     .cmd-block:last-child { margin-bottom: 0; }
     .cmd-head {
@@ -46,7 +106,6 @@ HTML_CONTENT = """<!DOCTYPE html>
       background: var(--brand); color: #fff; border: none; border-radius: 6px;
       padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .copy-btn:hover { opacity: 0.9; }
     pre {
       margin: 0; padding: 11px 13px; background: var(--code-bg); color: var(--code-ink);
       border-radius: 7px; font-size: 12.5px; overflow-x: auto;
@@ -58,26 +117,20 @@ HTML_CONTENT = """<!DOCTYPE html>
       padding: 8px 14px; border-radius: 7px; background: var(--brand); color: #fff;
     }
     .link-btn.secondary { background: #e2e8f0; color: var(--ink); }
-    .surface {
-      border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px;
-    }
+    .surface { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
     .surface:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
-    .surface-head {
-      display: flex; justify-content: space-between; align-items: baseline;
-      flex-wrap: wrap; gap: 8px; margin-bottom: 4px;
-    }
+    .surface-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
     .surface-head h3 { margin: 0; font-size: 15px; }
     .surface-head a { font-size: 13px; font-weight: 700; color: var(--brand); text-decoration: none; }
-    .surface-head a:hover { text-decoration: underline; }
     .surface p { margin: 4px 0; font-size: 13.5px; color: var(--muted); }
     .surface ul { margin: 6px 0 0; padding-left: 20px; font-size: 13.5px; }
-    .surface li { margin-bottom: 4px; }
     #toast {
       position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff;
       padding: 8px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
       opacity: 0; pointer-events: none; transition: opacity 0.2s;
     }
     #toast.show { opacity: 1; }
+    @media (max-width: 900px) { .arch-grid, .kfp-row, .l1-bottom, .l2-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -86,12 +139,72 @@ HTML_CONTENT = """<!DOCTYPE html>
     <p class="sub">Project: <code>sandbox-401718</code> (<code>us-central1</code>) &middot; Repo: <code>behardja/vertex-mlops-maturity</code></p>
 
     <section class="card">
-      <h2>Executive Pitch (30 Seconds)</h2>
-      <ul class="pitch-list">
-        <li>Submitting the PR kicks off CI/CD.</li>
-        <li>CI runs unit tests, schema checks, and compiles the KFP v2 pipeline YAML.</li>
-        <li>CD uploads the versioned pipeline to Artifact Registry and runs it on <strong>Vertex AI Pipelines</strong> &mdash; feeding Experiments, Model Registry, Canary Endpoints, and Model Monitoring v2.</li>
-      </ul>
+      <h2>The Flow — Level 1 (Continuous Training) &amp; Level 2 (CI/CD)</h2>
+      <div class="arch-canvas">
+        <div class="arch-grid">
+          <div class="arch-col-left">
+            <div class="arch-node">
+              <strong>Developers &amp; Data Scientists</strong>
+              <span>Feature engineering &amp; model config</span>
+            </div>
+            <div class="arch-arrow-down">&darr; Experimentation</div>
+            <div class="arch-node">
+              <strong>Data Science Environment</strong>
+              <span>Vertex Workbench &middot; Notebooks &middot; AGY CLI (<code>/add-component</code>)</span>
+            </div>
+            <div class="arch-arrow-down">&darr; Commit / PR (stage &rarr; prod)</div>
+            <div class="arch-node">
+              <strong>Source Repo: GitHub</strong>
+              <span><code>behardja/vertex-mlops-maturity</code></span>
+            </div>
+          </div>
+
+          <div>
+            <div class="zone-l1">
+              <div class="zone-head"><span class="nbadge">2</span> Continuous-Training Loop &middot; Level 1 &mdash; Vertex AI Pipelines (KFP v2) + Vertex ML Metadata</div>
+              <div class="kfp-row">
+                <div class="kfp-step"><strong>1. Ingest Data</strong><span>GCS CSV / BigQuery</span><br/><span class="pill-cache">&#10003; CACHED</span></div>
+                <div class="kfp-step"><strong>2. Validate &amp; Split</strong><span>Pandera + leak-free</span><br/><span class="pill-cache">&#10003; CACHED</span></div>
+                <div class="kfp-step"><strong>3. Train Model</strong><span>Bundled <code>sklearn</code> + Experiments</span></div>
+                <div class="kfp-step"><strong>4. Evaluate Gate</strong><span>Holdout RMSE + HTML report</span><br/><span class="pill-gate">dsl.If / Else</span></div>
+                <div class="kfp-step"><strong>5. Model Registry</strong><span><code>@champion</code> / <code>@challenger</code></span></div>
+                <div class="kfp-step"><strong>6. Model Serving</strong><span>90/10 Canary + Batch</span></div>
+              </div>
+              <div class="l1-bottom">
+                <div class="arch-node">
+                  <strong>Cloud Storage &amp; BigQuery</strong>
+                  <span>Bundled <code>model.joblib</code> artifact &middot; <code>housing_baseline</code> &amp; <code>housing_prediction_logs</code></span>
+                </div>
+                <div class="arch-node" style="border-color:#fca5a5">
+                  <strong>7. Vertex AI Model Monitoring v2 &amp; CT Trigger</strong>
+                  <span>12h drift/skew audit (PSI / Jensen-Shannon) &rarr; Pub/Sub <code>retrain</code> &rarr; Cloud Run <code>housing-ct-trigger</code></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="zone-l2">
+              <div class="zone-head"><span class="nbadge">3</span> Level 2 &middot; CI/CD Pipeline Automation (Keyless WIF)</div>
+              <div class="l2-grid">
+                <div class="cicd-box">
+                  <strong style="font-size:12.5px;color:#1e3a8a">GitHub Actions (<code>pipeline.yml</code>: CI &rarr; CD)</strong>
+                  <div class="cicd-steps">
+                    <div class="cicd-pill">1. Ruff &amp; Pytest</div>
+                    <div class="cicd-pill">2. Keyless WIF</div>
+                    <div class="cicd-pill">3. Compile KFP</div>
+                    <div class="cicd-pill">4. Push AR KFP</div>
+                    <div class="cicd-pill">5. Run Pipeline</div>
+                    <div class="cicd-pill">6. Prod Sign-off</div>
+                  </div>
+                </div>
+                <div class="arch-node">
+                  <div style="margin-bottom:4px"><span class="nbadge">1</span> <strong style="display:inline">Artifact Registry (Docker &amp; KFP)</strong></div>
+                  <span>Decoupled FastAPI container (<code>mlops-serving</code>), KFP component image (<code>mlops-components</code>), &amp; SHA-versioned KFP templates</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="card">
