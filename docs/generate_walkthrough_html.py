@@ -37,8 +37,6 @@ HTML_CONTENT = """<!DOCTYPE html>
     .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--brand); }
     .arch-canvas {
       background-color: #ffffff;
-      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-      background-size: 16px 16px;
       border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px;
     }
     .arch-grid {
@@ -71,7 +69,7 @@ HTML_CONTENT = """<!DOCTYPE html>
       font-size: 11px; font-weight: 800; align-items: center; justify-content: center;
     }
     .kfp-row {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px;
     }
     .kfp-step {
       background: #fff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 8px;
@@ -86,12 +84,12 @@ HTML_CONTENT = """<!DOCTYPE html>
       display: inline-block; margin-top: 4px; background: #fef3c7; color: #b45309;
       font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
     }
-    .l1-bottom { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px; }
-    .l2-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; align-items: center; }
+    .l1-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .l2-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; align-items: center; }
     .cicd-box {
       background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 10px 12px;
     }
-    .cicd-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+    .cicd-steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 8px 0 0; }
     .cicd-pill {
       background: #dbeafe; color: #1e3a8a; border-radius: 6px; padding: 5px 6px;
       font-size: 11px; font-weight: 600; text-align: center;
@@ -161,44 +159,41 @@ HTML_CONTENT = """<!DOCTYPE html>
 
           <div>
             <div class="zone-l1">
-              <div class="zone-head"><span class="nbadge">2</span> Continuous-Training Loop &middot; Level 1 &mdash; Vertex AI Pipelines (KFP v2) + Vertex ML Metadata</div>
+              <div class="zone-head"><span class="nbadge">2</span> Level 1 &middot; Vertex AI Pipelines (KFP v2) + Vertex Metadata &amp; Experiments</div>
               <div class="kfp-row">
-                <div class="kfp-step"><strong>1. Ingest Data</strong><span>GCS CSV / BigQuery</span><br/><span class="pill-cache">&#10003; CACHED</span></div>
-                <div class="kfp-step"><strong>2. Validate &amp; Split</strong><span>Pandera + leak-free</span><br/><span class="pill-cache">&#10003; CACHED</span></div>
-                <div class="kfp-step"><strong>3. Train Model</strong><span>Bundled <code>sklearn</code> + Experiments</span></div>
-                <div class="kfp-step"><strong>4. Evaluate Gate</strong><span>Holdout RMSE + HTML report</span><br/><span class="pill-gate">dsl.If / Else</span></div>
-                <div class="kfp-step"><strong>5. Model Registry</strong><span><code>@champion</code> / <code>@challenger</code></span></div>
-                <div class="kfp-step"><strong>6. Model Serving</strong><span>90/10 Canary + Batch</span></div>
+                <div class="kfp-step"><strong>Extract &amp; Split</strong><span class="pill-cache">&#10003; Cached</span></div>
+                <div class="kfp-step"><strong>Model Training</strong><span>Bundled <code>sklearn</code></span></div>
+                <div class="kfp-step"><strong>Evaluate &amp; Gate</strong><span class="pill-gate">dsl.If / Else</span></div>
+                <div class="kfp-step"><strong>Model Registry</strong><span><code>@champion</code></span></div>
+                <div class="kfp-step"><strong>Model Serving</strong><span>90/10 Canary</span></div>
               </div>
               <div class="l1-bottom">
                 <div class="arch-node">
-                  <strong>Cloud Storage &amp; BigQuery</strong>
-                  <span>Bundled <code>model.joblib</code> artifact &middot; <code>housing_baseline</code> &amp; <code>housing_prediction_logs</code></span>
+                  <strong>Cloud Storage &amp; BQ</strong>
+                  <span>Model Artifact &amp; Logs</span>
                 </div>
                 <div class="arch-node" style="border-color:#fca5a5">
-                  <strong>7. Vertex AI Model Monitoring v2 &amp; CT Trigger</strong>
-                  <span>12h drift/skew audit (PSI / Jensen-Shannon) &rarr; Pub/Sub <code>retrain</code> &rarr; Cloud Run <code>housing-ct-trigger</code></span>
+                  <strong>Model Monitoring v2</strong>
+                  <span>Drift &rarr; Pub/Sub Retrain</span>
                 </div>
               </div>
             </div>
 
             <div class="zone-l2">
-              <div class="zone-head"><span class="nbadge">3</span> Level 2 &middot; CI/CD Pipeline Automation (Keyless WIF)</div>
+              <div class="zone-head"><span class="nbadge">3</span> Level 2 &middot; CI/CD (GitHub Actions)</div>
               <div class="l2-grid">
                 <div class="cicd-box">
-                  <strong style="font-size:12.5px;color:#1e3a8a">GitHub Actions (<code>pipeline.yml</code>: CI &rarr; CD)</strong>
+                  <strong style="font-size:12.5px;color:#1e3a8a">CI/CD &middot; GitHub Actions</strong>
                   <div class="cicd-steps">
-                    <div class="cicd-pill">1. Ruff &amp; Pytest</div>
-                    <div class="cicd-pill">2. Keyless WIF</div>
-                    <div class="cicd-pill">3. Compile KFP</div>
-                    <div class="cicd-pill">4. Push AR KFP</div>
-                    <div class="cicd-pill">5. Run Pipeline</div>
-                    <div class="cicd-pill">6. Prod Sign-off</div>
+                    <div class="cicd-pill">Run Pipeline</div>
+                    <div class="cicd-pill">Keyless Auth (WIF)</div>
+                    <div class="cicd-pill">Run Tests (CI)</div>
+                    <div class="cicd-pill">Build &amp; Push</div>
                   </div>
                 </div>
                 <div class="arch-node">
-                  <div style="margin-bottom:4px"><span class="nbadge">1</span> <strong style="display:inline">Artifact Registry (Docker &amp; KFP)</strong></div>
-                  <span>Decoupled FastAPI container (<code>mlops-serving</code>), KFP component image (<code>mlops-components</code>), &amp; SHA-versioned KFP templates</span>
+                  <div style="margin-bottom:4px"><span class="nbadge">1</span> <strong style="display:inline">Artifact Registry</strong></div>
+                  <span>Custom Serving Container &amp; KFP Template</span>
                 </div>
               </div>
             </div>
@@ -274,6 +269,24 @@ HTML_CONTENT = """<!DOCTYPE html>
           <a href="https://console.cloud.google.com/vertex-ai/online-prediction/locations/us-central1/endpoints/5472784492638765056?project=sandbox-401718" target="_blank" rel="noopener">Open Online Endpoint &#8599;</a>
         </div>
         <p><strong>What it is:</strong> Real-time HTTP serving (<code>/predict</code>) with a live <strong>90% <code>v1</code> (<code>@champion</code>) / 10% <code>v2</code> (<code>@challenger</code>)</strong> canary traffic split and BigQuery request-response logging (plus Serverless Batch Prediction from the same registered version).</p>
+        <div class="cmd-block" style="margin-top:8px">
+          <div class="cmd-head"><span>Sample JSON Request (for the Console &ldquo;Test your model&rdquo; box)</span><button type="button" class="copy-btn" data-copy-id="cmdSampleJson">Copy</button></div>
+          <pre id="cmdSampleJson">{
+  "instances": [
+    {
+      "LotFrontage": 70.0,
+      "LotArea": 8450,
+      "OverallQual": 7,
+      "YearBuilt": 2003,
+      "GrLivArea": 1710,
+      "GarageCars": 2,
+      "SaleType": "WD",
+      "Neighborhood": "CollgCr"
+    }
+  ]
+}</pre>
+        </div>
+        <p style="margin-top:6px"><strong>Expected Response:</strong> <code>{"predictions": [340106.69]}</code></p>
       </div>
 
       <div class="surface">
@@ -281,7 +294,7 @@ HTML_CONTENT = """<!DOCTYPE html>
           <h3>5. Vertex AI Model Monitoring v2 &amp; Continuous Training</h3>
           <a href="https://console.cloud.google.com/vertex-ai/model-monitoring/locations/us-central1/model-monitors/2141773884116959232?project=sandbox-401718" target="_blank" rel="noopener">Open Model Monitoring v2 &#8599;</a>
         </div>
-        <p><strong>What it is:</strong> Continuous feature drift and training-serving skew detection on BigQuery logs that alerts Pub/Sub &rarr; Cloud Run (<code>housing-ct-trigger</code>) to auto-retrain the pipeline.</p>
+        <p><strong>What it is:</strong> Continuous feature drift and training-serving skew detection on BigQuery logs that alerts Pub/Sub &rarr; Cloud Run (<code>housing-ct-trigger</code>) to auto-retrain the pipeline. <em>(Note: Model Monitoring v2 attaches at the Model Registry version level &mdash; view active drift runs via the link above or under <strong>Model Registry &rarr; Version &rarr; Monitoring</strong>, not the legacy v1 Endpoint column.)</em></p>
       </div>
     </section>
   </main>
