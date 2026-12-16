@@ -11,7 +11,7 @@ import pandas as pd
 from kfp.dsl import HTML, Dataset, Input, Metrics, Model, Output
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 
-from components import DEFAULT_COMPONENT_BASE_IMAGE, kfp_component
+from components import DEFAULT_COMPONENT_BASE_IMAGE, kfp_component, log_to_mlflow
 
 logger = logging.getLogger(__name__)
 
@@ -240,6 +240,19 @@ def run_evaluate_gate(
                 )
         except Exception as exc:
             logger.warning("Vertex AI Experiments eval logging skipped: %s", exc)
+
+        log_to_mlflow(
+            experiment_name=experiment_name,
+            run_name=(run_name or "eval-run").lower().replace("_", "-"),
+            params={"max_rmse_gate": float(max_rmse), "min_r2_gate": float(min_r2)},
+            metrics={
+                "test_rmse": round(rmse, 4),
+                "test_mae": round(mae, 4),
+                "test_r2": round(r2, 4),
+                "gate_passed": 1.0 if promote_bool else 0.0,
+            },
+            tags={"promote": "true" if promote_bool else "false"},
+        )
 
     return {
         "rmse": rmse,

@@ -10,6 +10,8 @@ ar_docker_repo: mlops-containers
 ar_kfp_repo: mlops-pipelines
 bq_dataset: mlops_demo
 service_account: mlops-cd-deployer@sandbox-401718.iam.gserviceaccount.com
+mlflow_tracking_uri: https://mlflow-tracking-ocfsaynada-uc.a.run.app
+spark_script_uri: gs://sandbox-401718-mlops-demo/spark/housing_pyspark_prep.py
 
 defaults:
   training:

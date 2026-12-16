@@ -77,7 +77,7 @@ def training_pipeline(
         bq_dataset=bq_dataset,
         baseline_table=baseline_table,
     )
-    validate_task.set_display_name("2. Validate & Leak-Free Split")
+    validate_task.set_display_name("2. Serverless Spark Preprocess & Split")
     validate_task.set_caching_options(True)
 
     # Step 3 — Train bundled sklearn Pipeline + log Vertex Experiment (cache enabled)

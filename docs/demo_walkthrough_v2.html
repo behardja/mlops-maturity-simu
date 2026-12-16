@@ -146,9 +146,9 @@
 
           <div>
             <div class="zone-l1">
-              <div class="zone-head"><span class="nbadge">2</span> Level 1 &middot; Vertex AI Pipelines (KFP v2) + Vertex Metadata &amp; Experiments</div>
+              <div class="zone-head"><span class="nbadge">2</span> Level 1 &middot; Vertex AI Pipelines (KFP v2) + Vertex Metadata, Experiments &amp; MLflow</div>
               <div class="kfp-row">
-                <div class="kfp-step"><strong>Extract &amp; Split</strong><span class="pill-cache">&#10003; Cached</span></div>
+                <div class="kfp-step"><strong>Extract &amp; Spark Prep</strong><span class="pill-cache">Dataproc &middot; &#10003; Cached</span></div>
                 <div class="kfp-step"><strong>Model Training</strong><span>Bundled <code>sklearn</code></span></div>
                 <div class="kfp-step"><strong>Evaluate &amp; Gate</strong><span class="pill-gate">dsl.If / Else</span></div>
                 <div class="kfp-step"><strong>Model Registry</strong><span><code>@champion</code></span></div>
@@ -190,7 +190,7 @@
     </section>
 
     <section class="card">
-      <h2>Step 1: Add Dummy Feature Engineering Component on <code>stage</code></h2>
+      <h2>Step 1: Add Serverless Spark Feature Component on <code>stage</code></h2>
       <div class="cmd-block">
         <div class="cmd-head"><span>1A &middot; Switch to <code>stage</code> branch</span><button type="button" class="copy-btn" data-copy-id="cmd1a">Copy</button></div>
         <pre id="cmd1a">cd ~/@ME/mlops-sim/vertex-mlops-maturity &amp;&amp; git checkout stage &amp;&amp; git pull --ff-only origin stage</pre>
@@ -201,11 +201,11 @@
       </div>
       <div class="cmd-block">
         <div class="cmd-head"><span>1B (Part 2) &middot; Paste prompt inside AGY CLI (~5s single-file write)</span><button type="button" class="copy-btn" data-copy-id="cmd1bPrompt">Copy</button></div>
-        <pre id="cmd1bPrompt">/add-component create a new KFP v2 dummy feature engineering component under components/features/ that computes housing interaction ratios for the Vertex AI pipeline.</pre>
+        <pre id="cmd1bPrompt">/add-component create a new KFP v2 Serverless Spark feature preprocessing component under components/features/ that computes housing interaction ratios for the Vertex AI pipeline.</pre>
       </div>
       <div class="cmd-block">
         <div class="cmd-head"><span>1C &middot; Commit &amp; push to <code>stage</code></span><button type="button" class="copy-btn" data-copy-id="cmd1c">Copy</button></div>
-        <pre id="cmd1c">git add . &amp;&amp; git commit -m "Add KFP v2 dummy feature engineering component" &amp;&amp; git push origin stage</pre>
+        <pre id="cmd1c">git add . &amp;&amp; git commit -m "Add KFP v2 Serverless Spark feature preprocessing component" &amp;&amp; git push origin stage</pre>
       </div>
     </section>
 
@@ -223,12 +223,16 @@
 
       <div class="surface">
         <div class="surface-head">
-          <h3>1. Vertex AI Pipelines</h3>
-          <a href="https://console.cloud.google.com/vertex-ai/pipelines/runs?project=sandbox-401718" target="_blank" rel="noopener">Open Pipelines Console &#8599;</a>
+          <h3>1. Vertex AI Pipelines &amp; Dataproc Serverless Spark</h3>
+          <div>
+            <a href="https://console.cloud.google.com/vertex-ai/pipelines/runs?project=sandbox-401718" target="_blank" rel="noopener" style="margin-right:14px">Open Pipelines Console &#8599;</a>
+            <a href="https://console.cloud.google.com/dataproc/batches?project=sandbox-401718" target="_blank" rel="noopener">Open Serverless Spark Batches &#8599;</a>
+          </div>
         </div>
-        <p><strong>What it is:</strong> Serverless 7-step KFP v2 DAG orchestration with step caching, lineage, and a <code>dsl.If</code> quality gate.</p>
+        <p><strong>What it is:</strong> Serverless 7-step KFP v2 DAG orchestration with <strong>Dataproc Serverless for Spark</strong> (PySpark feature engineering on GCS, zero cluster management), step caching, lineage, and a <code>dsl.If</code> quality gate.</p>
         <ul>
-          <li><a href="https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v1-champion-baseline?project=sandbox-401718" target="_blank" rel="noopener"><strong>v1-champion-baseline &#8599;</strong></a>: All 7 steps green (<code>Ingest</code> &rarr; <code>Validate &amp; Split</code> &rarr; <code>Train</code> &rarr; <code>Evaluate &amp; Gate</code> &rarr; <code>Register</code> &rarr; <code>Deploy Canary</code> &rarr; <code>Configure Monitor v2</code>).</li>
+          <li><a href="https://console.cloud.google.com/dataproc/batches/us-central1/housing-pyspark-prep-v1/monitoring?project=sandbox-401718" target="_blank" rel="noopener"><strong>housing-pyspark-prep-v1 (Serverless Spark Batch) &#8599;</strong></a>: Ephemeral PySpark job (<code>gs://sandbox-401718-mlops-demo/spark/housing_pyspark_prep.py</code>) that preprocesses raw housing CSV data to Parquet with zero cluster management.</li>
+          <li><a href="https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v1-champion-baseline?project=sandbox-401718" target="_blank" rel="noopener"><strong>v1-champion-baseline &#8599;</strong></a>: All 7 steps green (<code>Ingest</code> &rarr; <code>Serverless Spark Prep &amp; Split</code> &rarr; <code>Train</code> &rarr; <code>Evaluate &amp; Gate</code> &rarr; <code>Register</code> &rarr; <code>Deploy Canary</code> &rarr; <code>Configure Monitor v2</code>).</li>
           <li><a href="https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v2-challenger-tuned?project=sandbox-401718" target="_blank" rel="noopener"><strong>v2-challenger-tuned &#8599;</strong></a>: Point out green <strong>Cache Hit</strong> on Steps 1 &amp; 2 (data didn't change, only model params changed) + <strong>Lineage</strong> graph on <code>Train Model</code>.</li>
           <li><a href="https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v3-rejected-candidate?project=sandbox-401718" target="_blank" rel="noopener"><strong>v3-rejected-candidate &#8599;</strong></a>: Point out <code>dsl.Else</code> (<code>Log Quality Gate Rejection</code>) when RMSE exceeds the threshold.</li>
         </ul>
@@ -236,10 +240,14 @@
 
       <div class="surface">
         <div class="surface-head">
-          <h3>2. Vertex AI Experiments</h3>
-          <a href="https://console.cloud.google.com/vertex-ai/experiments/locations/us-central1/experiments/housing-price-predictor-exp/runs?project=sandbox-401718" target="_blank" rel="noopener">Open Experiments &#8599;</a>
+          <h3>2. Vertex AI Experiments &amp; MLflow Tracking (Dual-Logged)</h3>
+          <div>
+            <a href="https://console.cloud.google.com/vertex-ai/experiments/locations/us-central1/experiments/housing-price-predictor-exp/runs?project=sandbox-401718" target="_blank" rel="noopener" style="margin-right:14px">Open Vertex Experiments &#8599;</a>
+            <a href="https://mlflow-tracking-ocfsaynada-uc.a.run.app" target="_blank" rel="noopener" style="margin-right:14px">Open MLflow UI &#8599;</a>
+            <a href="https://console.cloud.google.com/run/detail/us-central1/mlflow-tracking/metrics?project=sandbox-401718" target="_blank" rel="noopener">Cloud Run Service &#8599;</a>
+          </div>
         </div>
-        <p><strong>What it is:</strong> Managed side-by-side tracking of hyperparameters and holdout metrics (<code>RMSE</code>, <code>MAE</code>, <code>R2</code>) across runs with zero tracking server to maintain.</p>
+        <p><strong>What it is:</strong> Every pipeline run dual-logs hyperparameters and holdout metrics (<code>RMSE</code>, <code>MAE</code>, <code>R2</code>) simultaneously to managed <strong>Vertex AI Experiments</strong> and a serverless <strong>MLflow Tracking Server on Cloud Run</strong> backed by GCS (<code>gs://sandbox-401718-mlops-demo/mlflow</code>, scaling to zero when idle).</p>
       </div>
 
       <div class="surface">

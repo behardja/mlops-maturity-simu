@@ -92,13 +92,13 @@ See the interactive presenter sheet: [`docs/demo_walkthrough_v2.html`](docs/demo
 # 1A. Switch to stage branch
 cd ~/@ME/mlops-sim/vertex-mlops-maturity && git checkout stage && git pull --ff-only origin stage
 
-# 1B. Launch AGY CLI and add a KFP v2 dummy feature engineering component
+# 1B. Launch AGY CLI and add a KFP v2 Serverless Spark feature preprocessing component
 agy --model gemini-4-hydrogen-low
 # Paste inside AGY CLI:
-# /add-component create a new KFP v2 dummy feature engineering component under components/features/ that computes housing interaction ratios for the Vertex AI pipeline.
+# /add-component create a new KFP v2 Serverless Spark feature preprocessing component under components/features/ that computes housing interaction ratios for the Vertex AI pipeline.
 
 # 1C. Commit and push to stage
-git add . && git commit -m "Add KFP v2 dummy feature engineering component" && git push origin stage
+git add . && git commit -m "Add KFP v2 Serverless Spark feature preprocessing component" && git push origin stage
 ```
 
 Then open the PR in GitHub (**no merge needed** to trigger CI/CD):
@@ -110,10 +110,12 @@ Then open the PR in GitHub (**no merge needed** to trigger CI/CD):
 | MLOps Surface | Verified Resource | Cloud Console Link |
 |---|---|---|
 | **Vertex AI Pipelines (All Runs)** | `vertex-mlops-training-pipeline` | [Open Pipelines](https://console.cloud.google.com/vertex-ai/pipelines/runs?project=sandbox-401718) |
+| **Dataproc Serverless for Spark** | `housing-pyspark-prep-v1` (PySpark Batch on GCS) | [Open Serverless Spark Batches](https://console.cloud.google.com/dataproc/batches?project=sandbox-401718) |
 | **Run #1 — Champion Baseline (`v1`)** | `v1-champion-baseline` (`SUCCEEDED`, 7/7 steps) | [Open Run #1](https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v1-champion-baseline?project=sandbox-401718) |
 | **Run #2 — Challenger Tuned (`v2`, Cache Hit)** | `v2-challenger-tuned` (`SUCCEEDED`, Steps 1–2 `CACHED`) | [Open Run #2](https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v2-challenger-tuned?project=sandbox-401718) |
 | **Run #3 — Gate Rejection (`dsl.Else`)** | `v3-rejected-candidate` (`SUCCEEDED`, `max_rmse=5000` rejected) | [Open Run #3](https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v3-rejected-candidate?project=sandbox-401718) |
 | **Vertex AI Experiments** | `housing-price-predictor-exp` (`RMSE=23,444.61`, `R2=0.9250`) | [Open Experiments](https://console.cloud.google.com/vertex-ai/experiments/locations/us-central1/experiments/housing-price-predictor-exp/runs?project=sandbox-401718) |
+| **MLflow Tracking Server (Cloud Run)** | `mlflow-tracking` (Dual-logged runs on `gs://sandbox-401718-mlops-demo/mlflow`) | [Open MLflow UI](https://mlflow-tracking-ocfsaynada-uc.a.run.app) |
 | **Vertex AI Model Registry** | `models/2697507192969363456` (`v1` `@champion`, `v2` `@challenger`) | [Open Model Registry](https://console.cloud.google.com/vertex-ai/models/locations/us-central1/models/2697507192969363456/versions?project=sandbox-401718) |
 | **Vertex AI Online Endpoint (90/10 Canary)** | `endpoints/5472784492638765056` (`90%` `v1` / `10%` `v2`) | [Open Endpoint](https://console.cloud.google.com/vertex-ai/online-prediction/locations/us-central1/endpoints/5472784492638765056?project=sandbox-401718) |
 | **Vertex AI Model Monitoring v2** | `modelMonitors/2141773884116959232` (Schedule `157109216492912640`) | [Open Model Monitoring](https://console.cloud.google.com/vertex-ai/model-monitoring/locations/us-central1/model-monitors/2141773884116959232?project=sandbox-401718) |

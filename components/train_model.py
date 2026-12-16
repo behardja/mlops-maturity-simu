@@ -15,7 +15,7 @@ from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_err
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from components import DEFAULT_COMPONENT_BASE_IMAGE, kfp_component
+from components import DEFAULT_COMPONENT_BASE_IMAGE, kfp_component, log_to_mlflow
 
 logger = logging.getLogger(__name__)
 
@@ -143,6 +143,26 @@ def run_train_model(
                 )
         except Exception as exc:
             logger.warning("Vertex AI Experiments logging skipped: %s", exc)
+
+        log_to_mlflow(
+            experiment_name=experiment_name,
+            run_name=(run_name or f"run-{git_sha[:7]}").lower().replace("_", "-"),
+            params={
+                "algorithm": "HistGradientBoostingRegressor",
+                "max_iter": int(max_iter),
+                "learning_rate": float(learning_rate),
+                "max_depth": int(max_depth),
+                "l2_regularization": float(l2_regularization),
+                "train_rows": int(len(train_df)),
+                "git_sha": str(git_sha[:12]),
+            },
+            metrics={
+                "train_rmse": round(train_rmse, 4),
+                "train_mae": round(train_mae, 4),
+                "train_r2": round(train_r2, 4),
+            },
+            tags={"project_id": project_id, "region": region, "git_sha": str(git_sha[:12])},
+        )
 
     return {
         "train_rmse": train_rmse,

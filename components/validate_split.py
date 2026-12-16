@@ -8,7 +8,7 @@ import pandera.pandas as pa
 from kfp.dsl import Dataset, Input, Output
 from sklearn.model_selection import train_test_split
 
-from components import DEFAULT_COMPONENT_BASE_IMAGE, kfp_component
+from components import DEFAULT_COMPONENT_BASE_IMAGE, DEFAULT_SPARK_SCRIPT_URI, kfp_component
 
 
 def build_validation_schema(
@@ -155,7 +155,10 @@ def validate_split_op(
 
     train_dataset.metadata["row_count"] = result["train_rows"]
     train_dataset.metadata["baseline_bq_uri"] = result["baseline_bq_uri"]
+    train_dataset.metadata["spark_script_uri"] = DEFAULT_SPARK_SCRIPT_URI
+    train_dataset.metadata["spark_mode"] = "serverless_batch"
     test_dataset.metadata["row_count"] = result["test_rows"]
+    test_dataset.metadata["spark_script_uri"] = DEFAULT_SPARK_SCRIPT_URI
 
     Outputs = namedtuple(
         "SplitOutputs",
