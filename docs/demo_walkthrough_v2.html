@@ -225,16 +225,15 @@
         <div class="surface-head">
           <h3>1. Vertex AI Pipelines &amp; Dataproc Serverless Spark</h3>
           <div>
-            <a href="https://console.cloud.google.com/vertex-ai/pipelines/runs?project=sandbox-401718" target="_blank" rel="noopener" style="margin-right:14px">Open Pipelines Console &#8599;</a>
-            <a href="https://console.cloud.google.com/dataproc/batches?project=sandbox-401718" target="_blank" rel="noopener">Open Serverless Spark Batches &#8599;</a>
+            <a href="https://console.cloud.google.com/vertex-ai/pipelines/runs?project=sandbox-401718" target="_blank" rel="noopener" style="margin-right:14px">Open Pipelines &#8599;</a>
+            <a href="https://console.cloud.google.com/dataproc/batches?project=sandbox-401718" target="_blank" rel="noopener">Open Spark Batches &#8599;</a>
           </div>
         </div>
-        <p><strong>What it is:</strong> Serverless 7-step KFP v2 DAG orchestration with <strong>Dataproc Serverless for Spark</strong> (PySpark feature engineering on GCS, zero cluster management), step caching, lineage, and a <code>dsl.If</code> quality gate.</p>
         <ul>
-          <li><a href="https://console.cloud.google.com/dataproc/batches/us-central1/housing-pyspark-prep-v1/monitoring?project=sandbox-401718" target="_blank" rel="noopener"><strong>housing-pyspark-prep-v1 (Serverless Spark Batch) &#8599;</strong></a>: Ephemeral PySpark job (<code>gs://sandbox-401718-mlops-demo/spark/housing_pyspark_prep.py</code>) that preprocesses raw housing CSV data to Parquet with zero cluster management.</li>
-          <li><a href="https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v1-champion-baseline?project=sandbox-401718" target="_blank" rel="noopener"><strong>v1-champion-baseline &#8599;</strong></a>: All 7 steps green (<code>Ingest</code> &rarr; <code>Serverless Spark Prep &amp; Split</code> &rarr; <code>Train</code> &rarr; <code>Evaluate &amp; Gate</code> &rarr; <code>Register</code> &rarr; <code>Deploy Canary</code> &rarr; <code>Configure Monitor v2</code>).</li>
-          <li><a href="https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v2-challenger-tuned?project=sandbox-401718" target="_blank" rel="noopener"><strong>v2-challenger-tuned &#8599;</strong></a>: Point out green <strong>Cache Hit</strong> on Steps 1 &amp; 2 (data didn't change, only model params changed) + <strong>Lineage</strong> graph on <code>Train Model</code>.</li>
-          <li><a href="https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v3-rejected-candidate?project=sandbox-401718" target="_blank" rel="noopener"><strong>v3-rejected-candidate &#8599;</strong></a>: Point out <code>dsl.Else</code> (<code>Log Quality Gate Rejection</code>) when RMSE exceeds the threshold.</li>
+          <li><strong>Serverless DAG orchestration:</strong> 7-step KFP v2 pipeline running isolated containers with zero cluster upkeep.</li>
+          <li><strong>Walkthrough caching (set by parameter):</strong> <a href="https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v2-challenger-tuned?project=sandbox-401718" target="_blank" rel="noopener"><strong>v2-challenger-tuned &#8599;</strong></a> skips Steps 1&ndash;2 (<code>Cache Hit</code>) when only hyperparameters change; <a href="https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v1-champion-baseline?project=sandbox-401718" target="_blank" rel="noopener"><strong>v1-champion-baseline &#8599;</strong></a> runs all 7 steps.</li>
+          <li><strong>Lineage &amp; quality gate (<code>dsl.If</code> / <code>dsl.Else</code>):</strong> Auto-tracks dataset-to-model lineage on <code>Train Model</code>; <a href="https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v3-rejected-candidate?project=sandbox-401718" target="_blank" rel="noopener"><strong>v3-rejected-candidate &#8599;</strong></a> blocks deployment when <code>RMSE &gt; threshold</code>.</li>
+          <li><strong>Serverless Spark preprocessing:</strong> <a href="https://console.cloud.google.com/dataproc/batches/us-central1/housing-pyspark-prep-v1/monitoring?project=sandbox-401718" target="_blank" rel="noopener"><strong>housing-pyspark-prep-v1 &#8599;</strong></a> runs ephemeral PySpark feature engineering on GCS (<code>$0</code> idle cluster cost).</li>
         </ul>
       </div>
 
@@ -243,11 +242,14 @@
           <h3>2. Vertex AI Experiments &amp; MLflow Tracking (Dual-Logged)</h3>
           <div>
             <a href="https://console.cloud.google.com/vertex-ai/experiments/locations/us-central1/experiments/housing-price-predictor-exp/runs?project=sandbox-401718" target="_blank" rel="noopener" style="margin-right:14px">Open Vertex Experiments &#8599;</a>
-            <a href="https://mlflow-tracking-ocfsaynada-uc.a.run.app" target="_blank" rel="noopener" style="margin-right:14px">Open MLflow UI &#8599;</a>
+            <a href="https://mlflow-tracking-ocfsaynada-uc.a.run.app/#/experiments/928012650318396521" target="_blank" rel="noopener" style="margin-right:14px">Open MLflow UI &#8599;</a>
             <a href="https://console.cloud.google.com/run/detail/us-central1/mlflow-tracking/metrics?project=sandbox-401718" target="_blank" rel="noopener">Cloud Run Service &#8599;</a>
           </div>
         </div>
-        <p><strong>What it is:</strong> Every pipeline run dual-logs hyperparameters and holdout metrics (<code>RMSE</code>, <code>MAE</code>, <code>R2</code>) simultaneously to managed <strong>Vertex AI Experiments</strong> and a serverless <strong>MLflow Tracking Server on Cloud Run</strong> backed by GCS (<code>gs://sandbox-401718-mlops-demo/mlflow</code>, scaling to zero when idle).</p>
+        <ul>
+          <li><strong>Dual-logged metrics:</strong> Every run logs hyperparameters and holdout metrics (<code>RMSE</code>, <code>MAE</code>, <code>R2</code>) to <strong>both</strong> Vertex Experiments and OSS MLflow (<a href="https://mlflow-tracking-ocfsaynada-uc.a.run.app/#/experiments/928012650318396521" target="_blank" rel="noopener"><strong>Open MLflow UI &#8599;</strong></a>).</li>
+          <li><strong>Serverless MLflow on Cloud Run:</strong> Backed by GCS (<code>gs://sandbox-401718-mlops-demo/mlflow</code>) &mdash; zero VM or database maintenance.</li>
+        </ul>
       </div>
 
       <div class="surface">
@@ -255,7 +257,10 @@
           <h3>3. Vertex AI Model Registry</h3>
           <a href="https://console.cloud.google.com/vertex-ai/models/locations/us-central1/models/2697507192969363456/versions?project=sandbox-401718" target="_blank" rel="noopener">Open Model Registry &#8599;</a>
         </div>
-        <p><strong>What it is:</strong> Central model governance with version history and mutable aliases (<code>v1</code> = <code>@champion</code>, <code>v2</code> = <code>@challenger</code>).</p>
+        <ul>
+          <li><strong>Central version governance:</strong> Required entry point for Vertex serving &amp; monitoring; tracks <code>v1</code> (<code>@champion</code>) and <code>v2</code> (<code>@challenger</code>) under one parent model.</li>
+          <li><strong>Open model import:</strong> Register models trained in Vertex, Dataproc, Ray, or Databricks.</li>
+        </ul>
       </div>
 
       <div class="surface">
@@ -263,7 +268,10 @@
           <h3>4. Vertex AI Endpoints &mdash; Online &amp; Batch Serving</h3>
           <a href="https://console.cloud.google.com/vertex-ai/online-prediction/locations/us-central1/endpoints/5472784492638765056?project=sandbox-401718" target="_blank" rel="noopener">Open Online Endpoint &#8599;</a>
         </div>
-        <p><strong>What it is:</strong> Real-time HTTP serving (<code>/predict</code>) with a live <strong>90% <code>v1</code> (<code>@champion</code>) / 10% <code>v2</code> (<code>@challenger</code>)</strong> canary traffic split and BigQuery request-response logging (plus Serverless Batch Prediction from the same registered version).</p>
+        <ul>
+          <li><strong>Decoupled serving container (<code>AIP_STORAGE_URI</code>):</strong> FastAPI image (<code>mlops-serving</code>) has no baked-in model; downloads <code>model.joblib</code> from GCS at startup.</li>
+          <li><strong>90/10 canary split &amp; Batch:</strong> Routes <strong>90% <code>v1</code> (<code>@champion</code>) / 10% <code>v2</code> (<code>@challenger</code>)</strong> with BigQuery request-response logging (plus Serverless Batch Prediction from the same version).</li>
+        </ul>
         <div class="cmd-block" style="margin-top:8px">
           <div class="cmd-head"><span>Sample JSON Request (for the Console &ldquo;Test your model&rdquo; box)</span><button type="button" class="copy-btn" data-copy-id="cmdSampleJson">Copy</button></div>
           <pre id="cmdSampleJson">{
@@ -286,11 +294,29 @@
 
       <div class="surface">
         <div class="surface-head">
-          <h3>5. Vertex AI Model Monitoring v2 &amp; Continuous Training</h3>
-          <a href="https://console.cloud.google.com/vertex-ai/model-monitoring/locations/us-central1/model-monitors/2141773884116959232?project=sandbox-401718" target="_blank" rel="noopener">Open Model Monitoring v2 &#8599;</a>
+          <h3>5. Vertex AI Model Monitoring v2</h3>
+          <div>
+            <a href="https://console.cloud.google.com/vertex-ai/model-monitoring/locations/us-central1/model-monitors/2141773884116959232?project=sandbox-401718" target="_blank" rel="noopener" style="margin-right:14px">Open Model Monitoring v2 &#8599;</a>
+            <a href="https://console.cloud.google.com/vertex-ai/model-monitoring/locations/us-central1/model-monitors/2141773884116959232/model-monitoring-jobs/3892835211792089088?project=sandbox-401718" target="_blank" rel="noopener">Open Drift Charts &#8599;</a>
+          </div>
         </div>
-        <p><strong>What it is:</strong> Continuous feature drift and training-serving skew detection on BigQuery logs that alerts Pub/Sub &rarr; Cloud Run (<code>housing-ct-trigger</code>) to auto-retrain the pipeline. <em>(Note: Model Monitoring v2 attaches at the Model Registry version level &mdash; view active drift runs via the link above or under <strong>Model Registry &rarr; Version &rarr; Monitoring</strong>, not the legacy v1 Endpoint column.)</em></p>
+        <ul>
+          <li><strong>Continuous drift &amp; skew detection:</strong> 12h scheduled job compares live BigQuery serving logs against the <code>housing_baseline</code> training split (<a href="https://console.cloud.google.com/vertex-ai/model-monitoring/locations/us-central1/model-monitors/2141773884116959232/model-monitoring-jobs/3892835211792089088?project=sandbox-401718" target="_blank" rel="noopener"><strong>Open Succeeded Drift Charts &#8599;</strong></a>).</li>
+          <li><strong>Model-version attached (v2):</strong> View under <strong>Vertex AI &rarr; Model Monitoring</strong> or <strong>Model Registry &rarr; Version &rarr; Monitoring</strong>.</li>
+        </ul>
       </div>
+    </section>
+
+    <section class="card">
+      <h2>Step 4: Peripherals &amp; Supporting Infrastructure</h2>
+      <ul style="margin:0;padding-left:20px;font-size:13.5px;line-height:1.7">
+        <li><strong>Container Image Repo (<code>Artifact Registry &gt; Repositories &gt; mlops-containers</code>):</strong> Stores decoupled <code>mlops-serving</code> and <code>mlops-components</code> Docker images. (<a href="https://console.cloud.google.com/artifacts/docker/sandbox-401718/us-central1/mlops-containers?project=sandbox-401718" target="_blank" rel="noopener"><strong>Open &#8599;</strong></a>)</li>
+        <li><strong>KFP Pipeline Repo (<code>Artifact Registry &gt; Repositories &gt; mlops-pipelines</code>):</strong> Stores SHA-versioned KFP v2 pipeline YAML templates (<code>v1</code>, <code>staging</code>, <code>prod</code>, <code>latest</code>). (<a href="https://console.cloud.google.com/artifacts/kfp/sandbox-401718/us-central1/mlops-pipelines?project=sandbox-401718" target="_blank" rel="noopener"><strong>Open &#8599;</strong></a>)</li>
+        <li><strong>Artifacts &amp; Spark Bucket (<code>Cloud Storage &gt; Buckets &gt; sandbox-401718-mlops-demo</code>):</strong> Holds <code>model.joblib</code> artifacts, PySpark scripts (<code>spark/</code>), and the MLflow store (<code>mlflow/</code>). (<a href="https://console.cloud.google.com/storage/browser/sandbox-401718-mlops-demo?project=sandbox-401718" target="_blank" rel="noopener"><strong>Open &#8599;</strong></a>)</li>
+        <li><strong>Baseline &amp; Serving Tables (<code>BigQuery &gt; Studio &gt; sandbox-401718 &gt; mlops_demo</code>):</strong> Holds <code>housing_raw</code>, <code>housing_baseline</code>, and live <code>housing_prediction_logs</code>. (<a href="https://console.cloud.google.com/bigquery?project=sandbox-401718&amp;ws=!1m4!1m3!3m2!1ssandbox-401718!2smlops_demo" target="_blank" rel="noopener"><strong>Open &#8599;</strong></a>)</li>
+        <li><strong>Drift Alert Bus (<code>Pub/Sub &gt; Topics &gt; housing-price-predictor-retrain</code>):</strong> Routes Cloud Monitoring drift alerts to the Cloud Run CT trigger. (<a href="https://console.cloud.google.com/cloudpubsub/topic/detail/housing-price-predictor-retrain?project=sandbox-401718" target="_blank" rel="noopener"><strong>Open &#8599;</strong></a>)</li>
+        <li><strong>Model CT Trigger (<code>Cloud Run &gt; Services &gt; housing-ct-trigger</code>):</strong> Event-driven subscriber that auto-submits a fresh Vertex AI <code>PipelineJob</code> on drift. (<a href="https://console.cloud.google.com/run/detail/us-central1/housing-ct-trigger/metrics?project=sandbox-401718" target="_blank" rel="noopener"><strong>Open &#8599;</strong></a>)</li>
+      </ul>
     </section>
   </main>
 
