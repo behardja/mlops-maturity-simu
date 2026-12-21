@@ -94,6 +94,7 @@ def ingest_data_op(
     raw_dataset.metadata["row_count"] = result["row_count"]
     raw_dataset.metadata["column_count"] = result["column_count"]
     raw_dataset.metadata["source_uri"] = result["source_resolved"]
+    raw_dataset.metadata["pipeline_version"] = "spark-v1"
 
     Outputs = namedtuple(
         "IngestOutputs", ["row_count", "column_count", "source_resolved"]

@@ -193,6 +193,25 @@ def deploy_canary_op(
 
     from components.deploy_canary import run_deploy_canary
 
+    if skip_endpoint_wait:
+        from google.cloud import aiplatform
+
+        aiplatform.init(project=project_id, location=region)
+        eps = aiplatform.Endpoint.list(filter=f'display_name="{endpoint_display_name}"')
+        if eps and len(eps[0].gca_resource.deployed_models) >= 2:
+            ep = eps[0]
+            split = dict(ep.traffic_split or {})
+            dm_id = ep.gca_resource.deployed_models[0].id
+            Outputs = namedtuple(
+                "DeployOutputs",
+                ["endpoint_resource_name", "deployed_model_id", "traffic_split_json"],
+            )
+            return Outputs(
+                endpoint_resource_name=ep.resource_name,
+                deployed_model_id=dm_id,
+                traffic_split_json=json.dumps(split),
+            )
+
     result = run_deploy_canary(
         project_id=project_id,
         region=region,
