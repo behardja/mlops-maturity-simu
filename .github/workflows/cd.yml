@@ -9,7 +9,7 @@ on:
       model_dir:                  { required: true, type: string }
       workload_identity_provider: { required: true, type: string }
       service_account:            { required: true, type: string }
-      max_rmse:                   { required: false, type: string, default: "" }
+      max_rmse:                   { required: false, type: string, default: "20000" }
       fast_deploy:                { required: false, type: boolean, default: true }
 
 permissions:
