@@ -59,6 +59,7 @@ Each notebook walks through the MLOps steps hands-on. This is a functional twin 
 
 **2. Experiment & build the 7-step KFP v2 ML pipeline**
 * [02-kfp-pipeline-and-experiments.ipynb](./notebooks/02-kfp-pipeline-and-experiments.ipynb) : Showcases the end-to-end 7-step Vertex AI Pipeline (`pipelines/training_pipeline.py`) leveraging the Ames Iowa Housing Data, Artifact Registry KFP template versioning, step execution caching (`CACHED` on Steps 1–2), `dsl.If`/`dsl.Else` quality gating, and **Vertex AI Experiments** (`housing-price-predictor-exp`).
+* [02b-pipeline-python-definitions.ipynb](./notebooks/02b-pipeline-python-definitions.ipynb) : Self-contained KFP v2 Python walkthrough that defines all 7 `@component` steps (`ingest_data_op`, `validate_split_op`, `train_model_op`, `evaluate_gate_op`, `register_model_op`, `deploy_canary_op`, `configure_monitor_op`) and the `@dsl.pipeline` DAG inline in notebook cells before compiling and submitting to Vertex AI Pipelines.
 
 **3. Model Registry aliases, 90/10 canary serving & rollback**
 * [03-model-registry-and-canary-serving.ipynb](./notebooks/03-model-registry-and-canary-serving.ipynb) : Inspects single-parent model versioning in **Vertex AI Model Registry** (`@champion` vs. `@challenger`), tests the live 90/10 canary split on **Vertex AI Endpoints** (`/predict`) + Serverless Batch Prediction (`deployment/batch_predict.py`), and walks through promoting `@challenger` (`deployment/promote_champion.py`) or rolling back (`deployment/rollback_endpoint.py`).
