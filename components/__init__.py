@@ -7,9 +7,20 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
+_PROJECT = (
+    os.environ.get("GCP_PROJECT_ID")
+    or os.environ.get("GOOGLE_CLOUD_PROJECT")
+    or "YOUR_PROJECT_ID"
+)
+_REGION = (
+    os.environ.get("GCP_REGION")
+    or os.environ.get("GOOGLE_CLOUD_LOCATION")
+    or "us-central1"
+)
+
 DEFAULT_COMPONENT_BASE_IMAGE = os.environ.get(
     "COMPONENT_BASE_IMAGE",
-    "us-central1-docker.pkg.dev/YOUR_PROJECT_ID/mlops-containers/mlops-components:latest",
+    f"{_REGION}-docker.pkg.dev/{_PROJECT}/mlops-containers/mlops-components:latest",
 )
 
 DEFAULT_MLFLOW_TRACKING_URI = os.environ.get(
@@ -19,7 +30,7 @@ DEFAULT_MLFLOW_TRACKING_URI = os.environ.get(
 
 DEFAULT_SPARK_SCRIPT_URI = os.environ.get(
     "SPARK_SCRIPT_URI",
-    "gs://YOUR_PROJECT_ID-mlops-demo/spark/housing_pyspark_prep.py",
+    f"gs://{_PROJECT}-mlops-demo/spark/housing_pyspark_prep.py",
 )
 
 

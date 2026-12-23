@@ -9,7 +9,7 @@ on:
       model_dir:                  { required: true, type: string }
       workload_identity_provider: { required: true, type: string }
       service_account:            { required: true, type: string }
-      max_rmse:                   { required: false, type: string, default: "20000" }
+      max_rmse:                   { required: false, type: string, default: "" }
       fast_deploy:                { required: false, type: boolean, default: true }
 
 permissions:
@@ -19,6 +19,10 @@ permissions:
 jobs:
   compile-and-train:
     runs-on: ubuntu-latest
+    env:
+      GCP_PROJECT_ID: ${{ inputs.project_id }}
+      GOOGLE_CLOUD_PROJECT: ${{ inputs.project_id }}
+      GCP_REGION: ${{ inputs.region }}
     steps:
       - uses: actions/checkout@v4
 

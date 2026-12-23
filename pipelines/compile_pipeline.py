@@ -7,17 +7,21 @@ import os
 import sys
 from pathlib import Path
 
-import yaml
 from kfp import compiler
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from deployment import load_yaml_with_env  # noqa: E402
 
-def load_defaults(config_path: Path) -> dict:
-    with open(config_path, encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+
+def load_defaults(
+    config_path: Path,
+    project_id: str = "",
+    region: str = "",
+) -> dict:
+    return load_yaml_with_env(config_path, project_id=project_id, region=region)
 
 
 def compile_pipeline(
@@ -31,7 +35,11 @@ def compile_pipeline(
     from pipelines.training_pipeline import training_pipeline
 
     features_dir = REPO_ROOT / "components" / "features"
-    discovered = sorted(p.name for p in features_dir.glob("feature_eng_*.py")) if features_dir.is_dir() else []
+    discovered = (
+        sorted(p.name for p in features_dir.glob("feature_eng_*.py"))
+        if features_dir.is_dir()
+        else []
+    )
     if discovered:
         print(f"Discovered custom KFP v2 feature components: {', '.join(discovered)}")
 
@@ -78,6 +86,16 @@ def main(argv: list[str] | None = None) -> int:
         help="Path to project defaults YAML.",
     )
     parser.add_argument(
+        "--project-id",
+        default="",
+        help="Optional GCP project ID override (falls back to GCP_PROJECT_ID / defaults.yaml).",
+    )
+    parser.add_argument(
+        "--region",
+        default="",
+        help="Optional GCP region override (falls back to GCP_REGION / defaults.yaml).",
+    )
+    parser.add_argument(
         "--base-image",
         default="",
         help="Override component base Docker image URI before compiling.",
@@ -95,13 +113,23 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    cfg = load_defaults(REPO_ROOT / args.config)
+    cfg = load_defaults(
+        REPO_ROOT / args.config,
+        project_id=args.project_id,
+        region=args.region,
+    )
+    os.environ["GCP_PROJECT_ID"] = str(cfg["project_id"])
+    os.environ["GCP_REGION"] = str(cfg["region"])
+    resolved_base_image = args.base_image or (
+        f"{cfg['region']}-docker.pkg.dev/{cfg['project_id']}/"
+        f"{cfg['ar_docker_repo']}/mlops-components:latest"
+    )
     out_file = (
         Path(args.output) if Path(args.output).is_absolute() else REPO_ROOT / args.output
     )
     compiled = compile_pipeline(
         output_path=out_file,
-        base_image=args.base_image or None,
+        base_image=resolved_base_image,
     )
     print(f"Compiled KFP v2 pipeline spec: {compiled}")
 

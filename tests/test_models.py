@@ -42,6 +42,23 @@ def test_defaults_yaml_contract(defaults_cfg: dict[str, Any]) -> None:
     assert defaults_cfg["cicd"]["github_repo"].startswith("behardja/")
 
 
+def test_env_override_replaces_your_project_id(monkeypatch: pytest.MonkeyPatch) -> None:
+    from deployment import load_yaml_with_env
+
+    monkeypatch.setenv("GCP_PROJECT_ID", "custom-gcp-proj-99")
+    monkeypatch.setenv("GCP_REGION", "us-east4")
+    resolved = load_yaml_with_env(REPO_ROOT / "configs" / "defaults.yaml")
+    assert resolved["project_id"] == "custom-gcp-proj-99"
+    assert resolved["region"] == "us-east4"
+    assert resolved["staging_bucket"] == "gs://custom-gcp-proj-99-mlops-demo"
+    assert "custom-gcp-proj-99" in resolved["service_account"]
+
+    model_resolved = load_yaml_with_env(
+        REPO_ROOT / "models" / "housing-price-predictor" / "model.yaml"
+    )
+    assert "gs://custom-gcp-proj-99-mlops-demo/" in model_resolved["data"]["gcs_uri"]
+
+
 @pytest.mark.parametrize("model_dir", MODEL_DIRS, ids=MODEL_IDS)
 def test_model_yaml_schema(model_dir: Path) -> None:
     cfg = _load_yaml(model_dir / "model.yaml")

@@ -11,16 +11,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 
-def _load_yaml(path: Path) -> dict[str, Any]:
-    with open(path, encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+from deployment import load_yaml_with_env  # noqa: E402
+
+
+def _load_yaml(path: Path, project_id: str = "", region: str = "") -> dict[str, Any]:
+    return load_yaml_with_env(path, project_id=project_id, region=region)
 
 
 def _detect_git_sha() -> str:
@@ -115,6 +115,16 @@ def main(argv: list[str] | None = None) -> int:
         help="Project defaults YAML.",
     )
     parser.add_argument(
+        "--project-id",
+        default="",
+        help="Optional GCP project ID override (falls back to GCP_PROJECT_ID / defaults.yaml).",
+    )
+    parser.add_argument(
+        "--region",
+        default="",
+        help="Optional GCP region override (falls back to GCP_REGION / defaults.yaml).",
+    )
+    parser.add_argument(
         "--template-path",
         default="",
         help="Local compiled YAML or AR KFP URI (https://<region>-kfp.pkg.dev/...).",
@@ -157,8 +167,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    defaults = _load_yaml(REPO_ROOT / args.config)
-    model_cfg = _load_yaml(REPO_ROOT / args.model_dir / "model.yaml")
+    defaults = _load_yaml(
+        REPO_ROOT / args.config,
+        project_id=args.project_id,
+        region=args.region,
+    )
+    model_cfg = _load_yaml(
+        REPO_ROOT / args.model_dir / "model.yaml",
+        project_id=defaults["project_id"],
+        region=defaults["region"],
+    )
 
     git_sha = args.git_sha or _detect_git_sha()
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")

@@ -13,9 +13,9 @@ on:
         required: true
         default: "housing-price-predictor"
       max_rmse:
-        description: "Optional max_rmse override (defaults to 20000 so PR runs showcase the quality gate rejection branch without modifying the live endpoint)"
+        description: "Optional max_rmse override (leave blank to use model.yaml)"
         required: false
-        default: "20000"
+        default: ""
       fast_deploy:
         description: "Submit endpoint deployment asynchronously"
         required: false
@@ -43,5 +43,5 @@ jobs:
       model_dir: models/${{ github.event.inputs.model_name || 'housing-price-predictor' }}
       workload_identity_provider: ${{ vars.WIF_PROVIDER }}
       service_account: ${{ vars.DEPLOYER_SA }}
-      max_rmse: ${{ github.event.inputs.max_rmse || '20000' }}
+      max_rmse: ${{ github.event.inputs.max_rmse || '' }}
       fast_deploy: ${{ github.event.inputs.fast_deploy != false }}

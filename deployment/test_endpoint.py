@@ -10,16 +10,17 @@ from pathlib import Path
 from typing import Any
 
 import requests
-import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 
+from deployment import load_yaml_with_env  # noqa: E402
+
+
 def _load_yaml(path: Path) -> dict[str, Any]:
-    with open(path, encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+    return load_yaml_with_env(path)
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -17,7 +17,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import yaml
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
@@ -50,10 +49,12 @@ def _sanitize_label(val: str) -> str:
     return cleaned[:63] or "unknown"
 
 
+from deployment import load_yaml_with_env  # noqa: E402
+
+
 def _load_defaults(config_path: Path | None = None) -> dict[str, Any]:
     target = config_path or (REPO_ROOT / "configs" / "defaults.yaml")
-    with open(target, encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+    return load_yaml_with_env(target)
 
 
 def resolve_mlflow_model_version(
