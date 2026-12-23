@@ -110,14 +110,12 @@ For teams migrating existing notebooks, PySpark jobs, MLflow tracking/registries
 
 | Topic | Reference Asset in This Repo | What It Covers |
 |---|---|---|
-| **Notebook -> Production Pipeline Skill** | [`skills/notebook-to-pipeline/SKILL.md`](./skills/notebook-to-pipeline/SKILL.md) | Reusable AI coding skill & playbook for refactoring Databricks/Jupyter notebooks (`dbutils`, `%run`, inline plots) into modular Python functions, non-root Docker containers, and KFP v2 / Airflow tasks. |
-| **Databricks Asset Bundles (DABs) -> GCP Skill** | [`skills/dabs-to-gcp/SKILL.md`](./skills/dabs-to-gcp/SKILL.md) | 1:1 mapping from `databricks.yml` jobs, Spark tasks, and Unity Catalog models to Vertex AI Pipelines (KFP v2), Cloud Composer (Airflow), Dataproc Serverless Spark, and Terraform. |
-| **Google Cloud Data Analytics Migration Agent Skills** | [`GoogleCloudPlatform/data-analytics-migration-agent`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent) | Official Google Cloud open-source agent skills for Databricks-to-GCP migration: [`gcp-am-migrate-dbx-jupyter-notebook`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent/blob/main/skills/gcp-am-migrate-dbx-jupyter-notebook/SKILL.md), [`gcp-am-migrate-dbx-notebooks`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent/blob/main/skills/gcp-am-migrate-dbx-notebooks/SKILL.md), [`gcp-am-map-proprietary-code-dbx`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent/blob/main/skills/gcp-am-map-proprietary-code-dbx/SKILL.md), and [`gcp-am-translate-dbx-jobs`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent/blob/main/skills/gcp-am-translate-dbx-jobs/SKILL.md). |
 | **VS Code (Copilot), Workbench & Serverless Spark** | [`docs/WORKBENCH_VSCODE_AND_SPARK_GUIDE.md`](./docs/WORKBENCH_VSCODE_AND_SPARK_GUIDE.md) | Connecting local VS Code (retaining GitHub Copilot) to Vertex AI Workbench via IAP SSH or Cloud Code, interactive Spark Connect (`DataprocSessionTemplate`), and cost/idle-shutdown guardrails. |
 | **Orchestration Trade-Offs (KFP vs. Airflow vs. Spark)** | [`docs/ORCHESTRATION_TRADEOFFS.md`](./docs/ORCHESTRATION_TRADEOFFS.md) | Decision matrix comparing **Vertex AI Pipelines (KFP v2)**, **Cloud Composer 3 (Managed Airflow)**, and **Dataproc Serverless Batches / Workflow Templates**, plus the thin-wrapper pattern to avoid lock-in. |
 | **Workbench Auto-Idle Shutdown & Spark IaC** | [`terraform/workbench.tf`](./terraform/workbench.tf) | Terraform definitions for `google_workbench_instance` (`idle-shutdown-timeout`), `google_dataproc_session_template` (`idle_ttl = "1800s"`), and optional scale-to-zero Cloud Run MLflow Tracking Server. |
 | **MLflow Registry -> Vertex Model Registry Bridge** | [`deployment/mlflow_registry_bridge.py`](./deployment/mlflow_registry_bridge.py) | CLI and FastAPI webhook service (`POST /webhook/mlflow-registry`) that mirrors models and `@champion` / `@challenger` aliases from MLflow Model Registry into Vertex AI Model Registry. |
 | **Dataproc Serverless for Spark Preprocessing** | [`components/spark_preprocess.py`](./components/spark_preprocess.py) · [`housing_pyspark_prep.py`](./components/spark_jobs/housing_pyspark_prep.py) | Submits real Dataproc Serverless PySpark batches (`BatchControllerClient` / `DataprocPySparkBatchOp`) with fast local fallback for offline CI tests. |
+| **Data Analytics Migration Agent (Databricks -> GCP)** | [`GoogleCloudPlatform/data-analytics-migration-agent`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent) | Official Google Cloud open-source repository for refactoring Databricks notebooks, PySpark scripts, `dbutils.*`, and Databricks Jobs/Workflows to Google Cloud. |
 
 ## Prerequisites
 
@@ -183,7 +181,6 @@ The repo scales horizontally by model folders under `models/` (see [`models/READ
 │   ├── mlflow_registry_bridge.py                  : CLI & FastAPI webhook mirroring MLflow Registry -> Vertex Registry.
 │   ├── mlflow_server                              : Serverless Cloud Run MLflow Tracking Server (GCS-backed).
 │   └── ct_trigger_service                         : Cloud Run service invoked by Pub/Sub drift alerts to retrain.
-├── skills                                         : Reusable AI migration skills (notebook-to-pipeline, dabs-to-gcp).
 ├── orchestration/composer_dag.py                  : Optional Cloud Composer / Airflow DAG triggering KFP & Spark runs.
 ├── connectors                                     : Cross-cloud ingestion patterns (Snowflake, Unity Catalog, AWS S3).
 ├── terraform                                      : Path A — L1 MLOps platform & Workbench idle-shutdown IaC.
