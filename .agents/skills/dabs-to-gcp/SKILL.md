@@ -76,8 +76,13 @@ If your team standardizes on Apache Airflow across clouds, keep the KFP pipeline
 
 ---
 
-## 3. Migration Checklist
+## 3. Migration Checklist & Official Google Cloud Migration Agent Skills
 1. Copy model parameters and feature definitions from `databricks.yml` into `models/<model-name>/model.yaml`.
 2. Move PySpark tasks into `components/spark_jobs/` and submit via Dataproc Serverless (`components/spark_preprocess.py`).
 3. If retaining an existing MLflow Model Registry during transition, run `deployment/mlflow_registry_bridge.py` to mirror promoted `@champion` / `@challenger` versions into **Vertex AI Model Registry**.
 4. Validate locally with `ruff check . && pytest tests/ -v && terraform -chdir=terraform validate`.
+5. For automated translation of Databricks Jobs and proprietary `dbutils` code, see the companion skills in [**GoogleCloudPlatform/data-analytics-migration-agent**](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent):
+   - [`gcp-am-translate-dbx-jobs`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent/blob/main/skills/gcp-am-translate-dbx-jobs/SKILL.md)
+   - [`gcp-am-map-proprietary-code-dbx`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent/blob/main/skills/gcp-am-map-proprietary-code-dbx/SKILL.md)
+   - [`gcp-am-migrate-dbx-notebooks`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent/blob/main/skills/gcp-am-migrate-dbx-notebooks/SKILL.md)
+   - [`gcp-am-migrate-dbx-jupyter-notebook`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent/blob/main/skills/gcp-am-migrate-dbx-jupyter-notebook/SKILL.md)

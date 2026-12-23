@@ -77,3 +77,13 @@ Before opening a PR (`stage -> prod`), add a fast offline test in `tests/test_co
 ruff check .
 pytest tests/ -v
 ```
+
+---
+
+## 3. Related Official Google Cloud Migration Agent Skills
+
+Pair this repository's MLOps pipeline skill with the official open-source [**GoogleCloudPlatform/data-analytics-migration-agent**](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent) skills:
+* [`gcp-am-migrate-dbx-jupyter-notebook`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent/blob/main/skills/gcp-am-migrate-dbx-jupyter-notebook/SKILL.md) — Convert Databricks notebooks to standard `.ipynb` Jupyter notebooks for Vertex AI Workbench / Colab Enterprise.
+* [`gcp-am-migrate-dbx-notebooks`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent/blob/main/skills/gcp-am-migrate-dbx-notebooks/SKILL.md) — Refactor Databricks source notebooks into standalone, production-ready PySpark scripts for Dataproc Serverless.
+* [`gcp-am-map-proprietary-code-dbx`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent/blob/main/skills/gcp-am-map-proprietary-code-dbx/SKILL.md) — Map proprietary `dbutils.*`, Delta Lake, and Unity Catalog calls to Google Cloud equivalents.
+* [`gcp-am-translate-dbx-jobs`](https://github.com/GoogleCloudPlatform/data-analytics-migration-agent/blob/main/skills/gcp-am-translate-dbx-jobs/SKILL.md) — Translate Databricks Jobs/Workflows into Cloud Composer (Airflow) DAGs.
