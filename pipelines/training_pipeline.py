@@ -14,18 +14,18 @@ from components.validate_split import validate_split_op
 @dsl.pipeline(
     name="vertex-mlops-training-pipeline",
     description=(
-        "End-to-end leak-free tabular MLOps pipeline: Ingest -> Pandera Validate & Split -> "
+        "End-to-end leak-free tabular MLOps pipeline: Ingest -> Serverless Spark & Pandera Split -> "
         "sklearn Pipeline Train -> Quality Gate & Residual Report -> Conditional Model Registry -> "
         "Canary Endpoint Deploy -> Model Monitoring v2."
     ),
 )
 def training_pipeline(
-    project_id: str = "sandbox-401718",
+    project_id: str = "YOUR_PROJECT_ID",
     region: str = "us-central1",
     model_display_name: str = "housing-price-predictor",
     endpoint_display_name: str = "housing-price-predictor-endpoint",
-    source_uri: str = "gs://sandbox-401718-mlops-demo/data/housing-price-predictor/sample_housing.csv",
-    serving_image_uri: str = "us-central1-docker.pkg.dev/sandbox-401718/mlops-containers/mlops-serving:latest",
+    source_uri: str = "gs://YOUR_PROJECT_ID-mlops-demo/data/housing-price-predictor/sample_housing.csv",
+    serving_image_uri: str = "us-central1-docker.pkg.dev/YOUR_PROJECT_ID/mlops-containers/mlops-serving:latest",
     numeric_features_json: str = '["LotFrontage", "LotArea", "OverallQual", "YearBuilt", "GrLivArea", "GarageCars"]',
     categorical_features_json: str = '["SaleType", "Neighborhood"]',
     target_column: str = "SalePrice",
@@ -33,7 +33,7 @@ def training_pipeline(
     baseline_table: str = "housing_baseline",
     prediction_logs_table: str = "housing_prediction_logs",
     experiment_name: str = "housing-price-predictor-exp",
-    staging_bucket: str = "gs://sandbox-401718-mlops-demo",
+    staging_bucket: str = "gs://YOUR_PROJECT_ID-mlops-demo",
     retrain_topic: str = "housing-price-predictor-retrain",
     bq_source_table: str = "",
     test_size: float = 0.2,
@@ -54,6 +54,8 @@ def training_pipeline(
     git_sha: str = "manual",
     run_name: str = "",
     skip_endpoint_wait: bool = False,
+    use_serverless_spark: bool = False,
+    spark_script_uri: str = "gs://YOUR_PROJECT_ID-mlops-demo/spark/housing_pyspark_prep.py",
 ) -> None:
     """7-step KFP v2 DAG with caching on steps 1-3 and conditional promotion gate on steps 4-7."""
     # Step 1 — Ingest raw tabular dataset (cache enabled)
@@ -65,7 +67,7 @@ def training_pipeline(
     ingest_task.set_display_name("1. Ingest Data")
     ingest_task.set_caching_options(True)
 
-    # Step 2 — Pandera validation + leak-free train/test split + BQ baseline (cache enabled)
+    # Step 2 — Serverless Spark prep + Pandera validation + leak-free split + BQ baseline (cache enabled)
     validate_task = validate_split_op(
         raw_dataset=ingest_task.outputs["raw_dataset"],
         numeric_features_json=numeric_features_json,
@@ -74,8 +76,12 @@ def training_pipeline(
         test_size=test_size,
         random_state=random_state,
         project_id=project_id,
+        region=region,
         bq_dataset=bq_dataset,
         baseline_table=baseline_table,
+        use_serverless_spark=use_serverless_spark,
+        spark_script_uri=spark_script_uri,
+        staging_bucket=staging_bucket,
     )
     validate_task.set_display_name("2. Serverless Spark Preprocess & Split")
     validate_task.set_caching_options(True)

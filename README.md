@@ -38,14 +38,14 @@ L1 platform — `terraform/` declares the MLOps foundation as code (APIs, least-
 
 ```bash
 cd terraform
-terraform init && terraform apply -var="project_id=sandbox-401718"
+terraform init && terraform apply -var="project_id=YOUR_PROJECT_ID"
 ```
 
 L2 CI/CD infra — the separate `cicd/` folder (keyless GitHub Actions WIF + Artifact Registry Docker & KFP repositories). The workflows (`ci.yml`, `cd.yml`, `pipeline.yml`) are committed and generic.
 
 ```bash
 gh auth login                                  # once, if not already
-terraform -chdir=cicd init && terraform -chdir=cicd apply -var="project_id=sandbox-401718"
+terraform -chdir=cicd init && terraform -chdir=cicd apply -var="project_id=YOUR_PROJECT_ID"
 ```
 
 ### Path B — Notebooks (intended for learning)
@@ -87,39 +87,36 @@ In repo **Settings → Environments**, configure `staging` and `production` (wit
 
 **4. Push changes & open a Pull Request (`stage -> prod`) → CI/CD triggers**
 
-See the interactive presenter sheet: [`docs/demo_walkthrough_v2.html`](docs/demo_walkthrough_v2.html).
-
 ```bash
-# 1A. Switch to stage branch
-cd ~/@ME/mlops-sim/vertex-mlops-maturity && git checkout stage && git pull --ff-only origin stage
+# 1. Switch to stage branch
+git checkout stage && git pull --ff-only origin stage
 
-# 1B. Launch AGY CLI and add a KFP v2 Serverless Spark feature preprocessing component
-agy --model gemini-4-hydrogen-low
-# Paste inside AGY CLI:
-# /add-component create a new KFP v2 Serverless Spark feature preprocessing component under components/features/ that computes housing interaction ratios for the Vertex AI pipeline.
+# 2. Add or update a feature engineering component under components/features/ or tune models/<name>/model.yaml
+pytest tests/ -v
 
-# 1C. Commit and push to stage
+# 3. Commit and push to stage
 git add . && git commit -m "Add KFP v2 Serverless Spark feature preprocessing component" && git push origin stage
 ```
 
-Then open the PR in GitHub (**no merge needed** to trigger CI/CD):
+Then open a Pull Request (`base: prod <- compare: stage`) in GitHub (**no merge needed** to trigger CI/CD):
 * **Open `stage -> prod` PR:** [https://github.com/behardja/mlops-maturity-simu/compare/prod...stage?expand=1](https://github.com/behardja/mlops-maturity-simu/compare/prod...stage?expand=1)
 * **Watch GitHub Actions:** [https://github.com/behardja/mlops-maturity-simu/actions](https://github.com/behardja/mlops-maturity-simu/actions)
 
-### Verified Live Google Cloud Resources (`sandbox-401718`, `us-central1`)
+---
 
-| MLOps Surface | Verified Resource | Cloud Console Link |
+## Databricks-to-GCP Migration & Reference Guides
+
+For teams migrating existing notebooks, PySpark jobs, MLflow tracking/registries, and Databricks Asset Bundles (`databricks.yml`) to Google Cloud:
+
+| Topic | Reference Asset in This Repo | What It Covers |
 |---|---|---|
-| **Vertex AI Pipelines (All Runs)** | `vertex-mlops-training-pipeline` | [Open Pipelines](https://console.cloud.google.com/vertex-ai/pipelines/runs?project=sandbox-401718) |
-| **Dataproc Serverless for Spark** | `housing-pyspark-prep-v1` (PySpark Batch on GCS) | [Open Serverless Spark Batches](https://console.cloud.google.com/dataproc/batches?project=sandbox-401718) |
-| **Run #1 — Champion Baseline (`v1`)** | `v1-champion-baseline` (`SUCCEEDED`, 7/7 steps) | [Open Run #1](https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v1-champion-baseline-v2?project=sandbox-401718) |
-| **Run #2 — Challenger Tuned (`v2`, Cache Hit)** | `v2-challenger-tuned` (`SUCCEEDED`, Steps 1–2 `CACHED`) | [Open Run #2](https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v2-challenger-tuned-v2?project=sandbox-401718) |
-| **Run #3 — Gate Rejection (`dsl.Else`)** | `v3-rejected-candidate` (`SUCCEEDED`, `max_rmse=5000` rejected) | [Open Run #3](https://console.cloud.google.com/vertex-ai/locations/us-central1/pipelines/runs/v3-rejected-candidate-v2?project=sandbox-401718) |
-| **Vertex AI Experiments** | `housing-price-predictor-exp` (`RMSE=23,444.61`, `R2=0.9250`) | [Open Experiments](https://console.cloud.google.com/vertex-ai/experiments/locations/us-central1/experiments/housing-price-predictor-exp/runs?project=sandbox-401718) |
-| **MLflow Tracking Server (Cloud Run)** | `mlflow-tracking` (Dual-logged runs on `gs://sandbox-401718-mlops-demo/mlflow`) | [Open MLflow UI](https://mlflow-tracking-ocfsaynada-uc.a.run.app) |
-| **Vertex AI Model Registry** | `models/2697507192969363456` (`v1` `@champion`, `v2` `@challenger`) | [Open Model Registry](https://console.cloud.google.com/vertex-ai/models/locations/us-central1/models/2697507192969363456/versions?project=sandbox-401718) |
-| **Vertex AI Online Endpoint (90/10 Canary)** | `endpoints/5472784492638765056` (`90%` `v1` / `10%` `v2`) | [Open Endpoint](https://console.cloud.google.com/vertex-ai/online-prediction/locations/us-central1/endpoints/5472784492638765056?project=sandbox-401718) |
-| **Vertex AI Model Monitoring v2** | `modelMonitors/2141773884116959232` (Schedule `157109216492912640`) | [Open Model Monitoring](https://console.cloud.google.com/vertex-ai/model-monitoring/locations/us-central1/model-monitors/2141773884116959232?project=sandbox-401718) |
+| **Notebook -> Production Pipeline Skill** | [`skills/notebook-to-pipeline/SKILL.md`](./skills/notebook-to-pipeline/SKILL.md) | Reusable AI coding skill & playbook for refactoring Databricks/Jupyter notebooks (`dbutils`, `%run`, inline plots) into modular Python functions, non-root Docker containers, and KFP v2 / Airflow tasks. |
+| **Databricks Asset Bundles (DABs) -> GCP Skill** | [`skills/dabs-to-gcp/SKILL.md`](./skills/dabs-to-gcp/SKILL.md) | 1:1 mapping from `databricks.yml` jobs, Spark tasks, and Unity Catalog models to Vertex AI Pipelines (KFP v2), Cloud Composer (Airflow), Dataproc Serverless Spark, and Terraform. |
+| **VS Code (Copilot), Workbench & Serverless Spark** | [`docs/WORKBENCH_VSCODE_AND_SPARK_GUIDE.md`](./docs/WORKBENCH_VSCODE_AND_SPARK_GUIDE.md) | Connecting local VS Code (retaining GitHub Copilot) to Vertex AI Workbench via IAP SSH or Cloud Code, interactive Spark Connect (`DataprocSessionTemplate`), and cost/idle-shutdown guardrails. |
+| **Orchestration Trade-Offs (KFP vs. Airflow vs. Spark)** | [`docs/ORCHESTRATION_TRADEOFFS.md`](./docs/ORCHESTRATION_TRADEOFFS.md) | Decision matrix comparing **Vertex AI Pipelines (KFP v2)**, **Cloud Composer 3 (Managed Airflow)**, and **Dataproc Serverless Batches / Workflow Templates**, plus the thin-wrapper pattern to avoid lock-in. |
+| **Workbench Auto-Idle Shutdown & Spark IaC** | [`terraform/workbench.tf`](./terraform/workbench.tf) | Terraform definitions for `google_workbench_instance` (`idle-shutdown-timeout`), `google_dataproc_session_template` (`idle_ttl = "1800s"`), and optional scale-to-zero Cloud Run MLflow Tracking Server. |
+| **MLflow Registry -> Vertex Model Registry Bridge** | [`deployment/mlflow_registry_bridge.py`](./deployment/mlflow_registry_bridge.py) | CLI and FastAPI webhook service (`POST /webhook/mlflow-registry`) that mirrors models and `@champion` / `@challenger` aliases from MLflow Model Registry into Vertex AI Model Registry. |
+| **Dataproc Serverless for Spark Preprocessing** | [`components/spark_preprocess.py`](./components/spark_preprocess.py) · [`housing_pyspark_prep.py`](./components/spark_jobs/housing_pyspark_prep.py) | Submits real Dataproc Serverless PySpark batches (`BatchControllerClient` / `DataprocPySparkBatchOp`) with fast local fallback for offline CI tests. |
 
 ## Prerequisites
 
@@ -159,13 +156,15 @@ The repo scales horizontally by model folders under `models/` (see [`models/READ
 │   ├── Dockerfile                                 : Container image packaging all component modules.
 │   ├── requirements.txt                           : Runtime dependencies for KFP component execution.
 │   ├── ingest_data.py                             : Step 1 — Ingest dataset snapshot into KFP artifact store.
-│   ├── validate_split.py                          : Step 2 — Pandera validation, leak-free split & BQ baseline export.
-│   ├── train_model.py                             : Step 3 — Fit bundled sklearn Pipeline & log to Vertex Experiments.
+│   ├── validate_split.py                          : Step 2 — Serverless Spark prep, Pandera validation & leak-free split.
+│   ├── spark_preprocess.py                        : Dataproc Serverless for Spark batch launcher & KFP op helper.
+│   ├── spark_jobs/housing_pyspark_prep.py         : PySpark feature engineering job executed on Dataproc Serverless.
+│   ├── train_model.py                             : Step 3 — Fit bundled sklearn Pipeline & dual-log to Vertex + MLflow.
 │   ├── evaluate_gate.py                           : Step 4 — Compute RMSE/MAE/R2, SVG HTML report & champion gate.
 │   ├── register_model.py                          : Step 5 — Register version under parent model with aliases.
 │   ├── deploy_canary.py                           : Step 6 — Deploy 90/10 canary split with BQ prediction logging.
 │   ├── configure_monitor.py                       : Step 7 — Configure Vertex AI Model Monitoring v2 & 12h schedule.
-│   └── features                                   : Pluggable KFP v2 feature engineering components (/add-component).
+│   └── features                                   : Pluggable KFP v2 feature engineering components.
 ├── pipelines                                      : Vertex AI Pipeline (KFP v2) definitions & compiler.
 │   ├── training_pipeline.py                       : Full 7-step @dsl.pipeline with caching & dsl.If/dsl.Else gate.
 │   └── compile_pipeline.py                        : Compiles pipeline YAML and uploads to Artifact Registry KFP repo.
@@ -173,21 +172,24 @@ The repo scales horizontally by model folders under `models/` (see [`models/READ
 │   ├── Dockerfile                                 : Non-root Python 3.12 serving container image.
 │   ├── app.py                                     : GET /health and POST /predict endpoints with zero skew.
 │   └── requirements.txt                           : Serving container dependencies.
-├── deployment                                     : Operational CLIs and Continuous Training trigger service.
+├── deployment                                     : Operational CLIs, MLflow bridge, and CT trigger service.
 │   ├── run_pipeline.py                            : Submits a PipelineJob to Vertex AI Pipelines.
 │   ├── promote_champion.py                        : Promotes @challenger to 100% @champion traffic.
 │   ├── rollback_endpoint.py                       : Instant 100% traffic rollback to previous @champion.
 │   ├── test_endpoint.py                           : Sends live sample prediction requests to the Vertex Endpoint.
 │   ├── batch_predict.py                           : Launches Serverless Batch Prediction from Model Registry.
 │   ├── simulate_drift.py                          : Injects shifted feature distributions & publishes CT trigger.
+│   ├── mlflow_registry_bridge.py                  : CLI & FastAPI webhook mirroring MLflow Registry -> Vertex Registry.
+│   ├── mlflow_server                              : Serverless Cloud Run MLflow Tracking Server (GCS-backed).
 │   └── ct_trigger_service                         : Cloud Run service invoked by Pub/Sub drift alerts to retrain.
-├── orchestration/composer_dag.py                  : Optional Cloud Composer 2 / Airflow DAG triggering KFP runs.
+├── skills                                         : Reusable AI migration skills (notebook-to-pipeline, dabs-to-gcp).
+├── orchestration/composer_dag.py                  : Optional Cloud Composer / Airflow DAG triggering KFP & Spark runs.
 ├── connectors                                     : Cross-cloud ingestion patterns (Snowflake, Unity Catalog, AWS S3).
-├── terraform                                      : Path A — L1 MLOps platform IaC (auto-discovers models/*).
+├── terraform                                      : Path A — L1 MLOps platform & Workbench idle-shutdown IaC.
 ├── cicd                                           : Path A — L2 keyless GitHub Actions WIF & Artifact Registry IaC.
 ├── .github/workflows                              : GitHub Actions CI/CD workflows (ci.yml, cd.yml, pipeline.yml).
 ├── notebooks                                      : Path B — Step-by-step notebooks (01–07) & architecture diagrams.
-├── docs                                           : Interactive demo walkthrough (demo_walkthrough_v2.html) & guides.
+├── docs                                           : Architecture, VS Code/Workbench/Spark, & orchestration guides.
 ├── tests                                          : Offline CI test suite (models, components, serving, KFP, IAM).
 ├── configs/defaults.yaml                          : Central GCP project, region, registry, and CI/CD defaults.
 └── cloudbuild.yaml                                : Cloud Build configuration for building component & serving images.

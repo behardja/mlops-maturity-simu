@@ -9,17 +9,17 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_COMPONENT_BASE_IMAGE = os.environ.get(
     "COMPONENT_BASE_IMAGE",
-    "us-central1-docker.pkg.dev/sandbox-401718/mlops-containers/mlops-components:latest",
+    "us-central1-docker.pkg.dev/YOUR_PROJECT_ID/mlops-containers/mlops-components:latest",
 )
 
 DEFAULT_MLFLOW_TRACKING_URI = os.environ.get(
     "MLFLOW_TRACKING_URI",
-    "https://mlflow-tracking-ocfsaynada-uc.a.run.app",
+    "https://mlflow-tracking-YOUR_PROJECT_HASH-uc.a.run.app",
 )
 
 DEFAULT_SPARK_SCRIPT_URI = os.environ.get(
     "SPARK_SCRIPT_URI",
-    "gs://sandbox-401718-mlops-demo/spark/housing_pyspark_prep.py",
+    "gs://YOUR_PROJECT_ID-mlops-demo/spark/housing_pyspark_prep.py",
 )
 
 

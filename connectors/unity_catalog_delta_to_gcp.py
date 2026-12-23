@@ -19,7 +19,7 @@ class UnityCatalogDeltaConfig:
     schema: str
     table: str
     gcs_delta_root_uri: str
-    gcp_project_id: str = "sandbox-401718"
+    gcp_project_id: str = "YOUR_PROJECT_ID"
     bq_dataset: str = "mlops_demo"
     biglake_connection_id: str = "us-central1.biglake-delta-conn"
 
@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--table", default="demand_features")
     parser.add_argument(
         "--gcs-delta-root",
-        default="gs://sandbox-401718-mlops-demo/landing/delta/demand_features",
+        default="gs://YOUR_PROJECT_ID-mlops-demo/landing/delta/demand_features",
     )
     parser.add_argument("--execute", action="store_true", help="Apply BigLake DDL in BigQuery.")
     args = parser.parse_args(argv)

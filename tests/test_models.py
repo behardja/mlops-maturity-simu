@@ -36,7 +36,7 @@ def test_defaults_yaml_contract(defaults_cfg: dict[str, Any]) -> None:
         "cicd",
     ):
         assert key in defaults_cfg and defaults_cfg[key], f"configs/defaults.yaml missing {key}"
-    assert defaults_cfg["project_id"] == "sandbox-401718"
+    assert isinstance(defaults_cfg["project_id"], str) and defaults_cfg["project_id"].strip()
     assert defaults_cfg["region"] == "us-central1"
     assert defaults_cfg["staging_bucket"].startswith("gs://")
     assert defaults_cfg["cicd"]["github_repo"].startswith("behardja/")

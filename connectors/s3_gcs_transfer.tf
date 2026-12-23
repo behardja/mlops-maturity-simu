@@ -3,7 +3,7 @@
 
 variable "gcp_project_id" {
   type    = string
-  default = "sandbox-401718"
+  default = "YOUR_PROJECT_ID"
 }
 
 variable "aws_s3_bucket" {
@@ -18,7 +18,7 @@ variable "aws_role_arn" {
 
 variable "gcs_destination_bucket" {
   type    = string
-  default = "sandbox-401718-mlops-demo"
+  default = "YOUR_PROJECT_ID-mlops-demo"
 }
 
 resource "google_storage_transfer_job" "s3_to_gcs_features" {

@@ -9,11 +9,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Serverless PySpark housing feature preprocessing.")
     parser.add_argument(
         "--input-uri",
-        default="gs://sandbox-401718-mlops-demo/data/housing-price-predictor/sample_housing.csv",
+        default="gs://YOUR_PROJECT_ID-mlops-demo/data/housing-price-predictor/sample_housing.csv",
     )
     parser.add_argument(
         "--output-uri",
-        default="gs://sandbox-401718-mlops-demo/spark/preprocessed_housing",
+        default="gs://YOUR_PROJECT_ID-mlops-demo/spark/preprocessed_housing",
     )
     args = parser.parse_args()
 

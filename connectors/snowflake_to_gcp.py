@@ -23,7 +23,7 @@ class SnowflakeExportConfig:
     table: str
     gcs_destination_uri: str
     bq_destination_table: str = ""
-    gcp_project_id: str = "sandbox-401718"
+    gcp_project_id: str = "YOUR_PROJECT_ID"
 
 
 def build_copy_into_sql(cfg: SnowflakeExportConfig, storage_integration: str) -> str:
@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--table", default="HOUSING_FEATURES")
     parser.add_argument(
         "--gcs-uri",
-        default="gs://sandbox-401718-mlops-demo/landing/snowflake/housing_features.parquet",
+        default="gs://YOUR_PROJECT_ID-mlops-demo/landing/snowflake/housing_features.parquet",
     )
     parser.add_argument("--execute", action="store_true", help="Run live query (default is dry-run).")
     args = parser.parse_args(argv)

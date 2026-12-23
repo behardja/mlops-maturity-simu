@@ -1,5 +1,5 @@
 # Optional overrides — project_id and region default to ../configs/defaults.yaml.
-project_id          = "sandbox-401718"
+project_id          = "YOUR_PROJECT_ID"
 region              = "us-central1"
 notification_email  = ""
 enable_scheduled_ct = true

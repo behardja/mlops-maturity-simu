@@ -5,7 +5,7 @@ experiment_name: retail-demand-forecast-exp
 
 data:
   local_path: models/retail-demand-forecast/data/sample_retail_demand.csv
-  gcs_uri: gs://sandbox-401718-mlops-demo/data/retail-demand-forecast/sample_retail_demand.csv
+  gcs_uri: gs://YOUR_PROJECT_ID-mlops-demo/data/retail-demand-forecast/sample_retail_demand.csv
   target_column: weekly_units_sold
   numeric_features:
     - unit_price

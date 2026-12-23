@@ -9,16 +9,16 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta
 
-PROJECT_ID = "sandbox-401718"
+PROJECT_ID = "YOUR_PROJECT_ID"
 REGION = "us-central1"
-PIPELINE_ROOT = "gs://sandbox-401718-mlops-demo/pipeline_root"
-SERVICE_ACCOUNT = "mlops-cd-deployer@sandbox-401718.iam.gserviceaccount.com"
+PIPELINE_ROOT = "gs://YOUR_PROJECT_ID-mlops-demo/pipeline_root"
+SERVICE_ACCOUNT = "mlops-cd-deployer@YOUR_PROJECT_ID.iam.gserviceaccount.com"
 TEMPLATE_URI = (
-    "https://us-central1-kfp.pkg.dev/sandbox-401718/mlops-pipelines/"
+    "https://us-central1-kfp.pkg.dev/YOUR_PROJECT_ID/mlops-pipelines/"
     "vertex-mlops-training-pipeline/latest"
 )
 SERVING_IMAGE_URI = (
-    "us-central1-docker.pkg.dev/sandbox-401718/mlops-containers/mlops-serving:latest"
+    "us-central1-docker.pkg.dev/YOUR_PROJECT_ID/mlops-containers/mlops-serving:latest"
 )
 
 DEFAULT_ARGS = {
@@ -66,7 +66,7 @@ try:
                 "model_display_name": "housing-price-predictor",
                 "endpoint_display_name": "housing-price-predictor-endpoint",
                 "source_uri": (
-                    "gs://sandbox-401718-mlops-demo/data/housing-price-predictor/"
+                    "gs://YOUR_PROJECT_ID-mlops-demo/data/housing-price-predictor/"
                     "sample_housing.csv"
                 ),
                 "serving_image_uri": SERVING_IMAGE_URI,

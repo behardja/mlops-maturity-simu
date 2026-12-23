@@ -172,10 +172,10 @@ def test_register_deploy_monitor_dry_run_and_canary_math() -> None:
     assert first_split == {"0": 100}
 
     reg = run_register_model(
-        model_uri="gs://sandbox-401718-mlops-demo/pipeline_root/model_artifact",
+        model_uri="gs://YOUR_PROJECT_ID-mlops-demo/pipeline_root/model_artifact",
         model_display_name="housing-price-predictor",
-        serving_image_uri="us-central1-docker.pkg.dev/sandbox-401718/mlops-containers/mlops-serving:latest",
-        project_id="sandbox-401718",
+        serving_image_uri="us-central1-docker.pkg.dev/YOUR_PROJECT_ID/mlops-containers/mlops-serving:latest",
+        project_id="YOUR_PROJECT_ID",
         region="us-central1",
         rmse=21500.0,
         r2=0.92,
@@ -186,13 +186,13 @@ def test_register_deploy_monitor_dry_run_and_canary_math() -> None:
     assert reg["is_first_version"] is True
 
     dep = run_deploy_canary(
-        project_id="sandbox-401718",
+        project_id="YOUR_PROJECT_ID",
         region="us-central1",
         endpoint_display_name="housing-price-predictor-endpoint",
         model_resource_name=reg["model_resource_name"],
         model_version_id=reg["model_version_id"],
         is_first_version=False,
-        bq_logging_uri="bq://sandbox-401718.mlops_demo.housing_prediction_logs",
+        bq_logging_uri="bq://YOUR_PROJECT_ID.mlops_demo.housing_prediction_logs",
         canary_traffic_pct=10,
         dry_run=True,
     )
@@ -200,14 +200,14 @@ def test_register_deploy_monitor_dry_run_and_canary_math() -> None:
     assert sum(dep["traffic_split"].values()) == 100
 
     mon = run_configure_monitor(
-        project_id="sandbox-401718",
+        project_id="YOUR_PROJECT_ID",
         region="us-central1",
         model_display_name="housing-price-predictor",
         model_resource_name=reg["model_resource_name"],
         model_version_id=reg["model_version_id"],
         endpoint_resource_name=dep["endpoint_resource_name"],
-        baseline_bq_uri="bq://sandbox-401718.mlops_demo.housing_baseline",
-        prediction_logs_bq_uri="bq://sandbox-401718.mlops_demo.housing_prediction_logs",
+        baseline_bq_uri="bq://YOUR_PROJECT_ID.mlops_demo.housing_baseline",
+        prediction_logs_bq_uri="bq://YOUR_PROJECT_ID.mlops_demo.housing_prediction_logs",
         dry_run=True,
     )
     assert mon["monitor_status"] == "DRY_RUN_CONFIGURED"

@@ -2,16 +2,16 @@
 # Read by Terraform (terraform/main.tf, cicd/wif.tf) and operational CLIs.
 # Keep secrets OUT of this file; per-model settings live in models/<name>/model.yaml.
 
-project_id: sandbox-401718
+project_id: YOUR_PROJECT_ID
 region: us-central1
-staging_bucket: gs://sandbox-401718-mlops-demo
-pipeline_root: gs://sandbox-401718-mlops-demo/pipeline_root
+staging_bucket: gs://YOUR_PROJECT_ID-mlops-demo
+pipeline_root: gs://YOUR_PROJECT_ID-mlops-demo/pipeline_root
 ar_docker_repo: mlops-containers
 ar_kfp_repo: mlops-pipelines
 bq_dataset: mlops_demo
-service_account: mlops-cd-deployer@sandbox-401718.iam.gserviceaccount.com
-mlflow_tracking_uri: https://mlflow-tracking-ocfsaynada-uc.a.run.app
-spark_script_uri: gs://sandbox-401718-mlops-demo/spark/housing_pyspark_prep.py
+service_account: mlops-cd-deployer@YOUR_PROJECT_ID.iam.gserviceaccount.com
+mlflow_tracking_uri: https://mlflow-tracking-YOUR_PROJECT_HASH-uc.a.run.app
+spark_script_uri: gs://YOUR_PROJECT_ID-mlops-demo/spark/housing_pyspark_prep.py
 
 defaults:
   training:

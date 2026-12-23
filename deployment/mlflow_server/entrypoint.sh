@@ -2,7 +2,7 @@
 set -euo pipefail
 
 BACKEND_DIR="${MLFLOW_BACKEND_DIR:-/mnt/gcs/mlflow/mlruns}"
-ARTIFACT_ROOT="${MLFLOW_ARTIFACT_ROOT:-gs://sandbox-401718-mlops-demo/mlflow/artifacts}"
+ARTIFACT_ROOT="${MLFLOW_ARTIFACT_ROOT:-gs://YOUR_PROJECT_ID-mlops-demo/mlflow/artifacts}"
 mkdir -p "$BACKEND_DIR"
 
 export MLFLOW_SERVER_ALLOWED_HOSTS="*"

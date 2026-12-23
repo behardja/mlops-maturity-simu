@@ -21,9 +21,9 @@ from kfp import dsl
 from kfp.dsl import Dataset, Input, Metrics, Output
 
 COMPONENT_IMAGE = (
-    "us-central1-docker.pkg.dev/sandbox-401718/mlops-containers/mlops-components:latest"
+    "us-central1-docker.pkg.dev/YOUR_PROJECT_ID/mlops-containers/mlops-components:latest"
 )
-SPARK_SCRIPT_URI = "gs://sandbox-401718-mlops-demo/spark/housing_pyspark_prep.py"
+SPARK_SCRIPT_URI = "gs://YOUR_PROJECT_ID-mlops-demo/spark/housing_pyspark_prep.py"
 
 
 def run_dummy_feature_engineering(df: pd.DataFrame) -> pd.DataFrame:

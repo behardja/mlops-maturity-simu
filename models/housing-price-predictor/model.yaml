@@ -5,7 +5,7 @@ experiment_name: housing-price-predictor-exp
 
 data:
   local_path: models/housing-price-predictor/data/sample_housing.csv
-  gcs_uri: gs://sandbox-401718-mlops-demo/data/housing-price-predictor/sample_housing.csv
+  gcs_uri: gs://YOUR_PROJECT_ID-mlops-demo/data/housing-price-predictor/sample_housing.csv
   target_column: SalePrice
   numeric_features:
     - LotFrontage

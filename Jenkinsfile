@@ -5,7 +5,7 @@ pipeline {
 
     parameters {
         string(name: 'MODEL_NAME', defaultValue: 'housing-price-predictor', description: 'Model folder under models/')
-        string(name: 'GCP_PROJECT_ID', defaultValue: 'sandbox-401718', description: 'Target GCP project ID')
+        string(name: 'GCP_PROJECT_ID', defaultValue: 'YOUR_PROJECT_ID', description: 'Target GCP project ID')
         string(name: 'GCP_REGION', defaultValue: 'us-central1', description: 'Target GCP region')
         booleanParam(name: 'FAST_DEPLOY', defaultValue: false, description: 'Submit endpoint deploy without blocking')
     }

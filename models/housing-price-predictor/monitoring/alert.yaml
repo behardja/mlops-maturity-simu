@@ -24,7 +24,7 @@ conditions:
         - alignmentPeriod: "300s"
           perSeriesAligner: ALIGN_MAX
 ct_trigger:
-  pubsub_topic: projects/sandbox-401718/topics/housing-price-predictor-retrain
+  pubsub_topic: projects/YOUR_PROJECT_ID/topics/housing-price-predictor-retrain
   action: trigger_retraining_pipeline
 documentation:
   content: |

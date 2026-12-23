@@ -14,18 +14,18 @@ from fastapi import FastAPI, HTTPException, Request
 logger = logging.getLogger("ct_trigger_service")
 logging.basicConfig(level=logging.INFO)
 
-PROJECT_ID = os.environ.get("GCP_PROJECT_ID", "sandbox-401718")
+PROJECT_ID = os.environ.get("GCP_PROJECT_ID", "YOUR_PROJECT_ID")
 REGION = os.environ.get("GCP_REGION", "us-central1")
 PIPELINE_ROOT = os.environ.get(
-    "PIPELINE_ROOT", "gs://sandbox-401718-mlops-demo/pipeline_root"
+    "PIPELINE_ROOT", "gs://YOUR_PROJECT_ID-mlops-demo/pipeline_root"
 )
 PIPELINE_SA = os.environ.get(
     "PIPELINE_SERVICE_ACCOUNT",
-    "mlops-cd-deployer@sandbox-401718.iam.gserviceaccount.com",
+    "mlops-cd-deployer@YOUR_PROJECT_ID.iam.gserviceaccount.com",
 )
 DEFAULT_TEMPLATE_URI = os.environ.get(
     "PIPELINE_TEMPLATE_URI",
-    "https://us-central1-kfp.pkg.dev/sandbox-401718/mlops-pipelines/vertex-mlops-training-pipeline/latest",
+    "https://us-central1-kfp.pkg.dev/YOUR_PROJECT_ID/mlops-pipelines/vertex-mlops-training-pipeline/latest",
 )
 
 app = FastAPI(title="Vertex AI Continuous Training Trigger Service", version="1.0.0")

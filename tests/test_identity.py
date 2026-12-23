@@ -1,9 +1,10 @@
-"""Identity & least-privilege security lint for Terraform and CI/CD WIF configs.
+"""Identity, least-privilege IAM, and cost-guardrail lint for Terraform & CI/CD WIF.
 
-Deny-by-default: adding any IAM role in terraform/modules/mlops_model/iam.tf or
-cicd/wif.tf requires explicitly adding it to the reviewed allowlist below.
-Long-lived JSON service-account keys (google_service_account_key) and broad
-primitive roles (roles/owner, roles/editor) are unconditionally rejected.
+Deny-by-default: adding any IAM role in terraform/modules/mlops_model/iam.tf,
+terraform/workbench.tf, or cicd/wif.tf requires explicitly adding it to the
+reviewed allowlist below. Long-lived JSON service-account keys
+(google_service_account_key) and primitive roles (roles/owner, roles/editor)
+are unconditionally rejected.
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 MODEL_IAM = REPO / "terraform" / "modules" / "mlops_model" / "iam.tf"
+WORKBENCH_TF = REPO / "terraform" / "workbench.tf"
 CICD_WIF = REPO / "cicd" / "wif.tf"
 
 MODEL_SA_ROLES = {
@@ -22,6 +24,16 @@ MODEL_SA_ROLES = {
     "roles/bigquery.jobUser",
     "roles/monitoring.metricWriter",
     "roles/pubsub.publisher",
+    "roles/storage.objectAdmin",
+}
+
+WORKBENCH_SA_ROLES = {
+    "roles/aiplatform.user",
+    "roles/artifactregistry.reader",
+    "roles/bigquery.dataEditor",
+    "roles/bigquery.jobUser",
+    "roles/dataproc.editor",
+    "roles/dataproc.worker",
     "roles/storage.objectAdmin",
 }
 
@@ -52,6 +64,15 @@ def test_dedicated_per_model_service_account() -> None:
 def test_model_sa_roles_within_allowlist() -> None:
     extra = _extract_roles(MODEL_IAM) - MODEL_SA_ROLES
     assert not extra, f"Model SA has unapproved roles: {sorted(extra)}"
+
+
+def test_workbench_sa_roles_and_idle_shutdown_guardrails() -> None:
+    extra = _extract_roles(WORKBENCH_TF) - WORKBENCH_SA_ROLES
+    assert not extra, f"Workbench SA has unapproved roles: {sorted(extra)}"
+    wb_text = WORKBENCH_TF.read_text(encoding="utf-8")
+    assert '"idle-shutdown"' in wb_text
+    assert '"idle-shutdown-timeout"' in wb_text
+    assert 'idle_ttl' in wb_text
 
 
 def test_deployer_sa_roles_within_allowlist() -> None:
